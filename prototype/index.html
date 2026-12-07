@@ -21,7 +21,47 @@
 
   <main class="board" id="board"></main>
 
-  <!-- レシピの入力画面・詳細画面（同じ形を使う） -->
+  <!-- 見る画面（読むだけ。人数を変えると材料の分量を計算する） -->
+  <dialog id="view-dialog" class="dialog">
+    <div id="view-photo" class="view-photo"></div>
+    <h2 id="view-name" class="dialog-title"></h2>
+    <div id="view-meta" class="card-meta view-meta"></div>
+
+    <section class="view-section">
+      <div class="view-section-header">
+        <h3>材料</h3>
+        <div id="servings-control" class="servings-control">
+          <button type="button" id="servings-minus" class="round-button" aria-label="人数を減らす">−</button>
+          <span><strong id="servings-value"></strong> 人分</span>
+          <button type="button" id="servings-plus" class="round-button" aria-label="人数を増やす">＋</button>
+        </div>
+      </div>
+      <p id="servings-note" class="sub-note"></p>
+      <table class="ingredients-table"><tbody id="view-ingredients"></tbody></table>
+    </section>
+
+    <section class="view-section" id="view-steps-section">
+      <h3>作り方</h3>
+      <p id="view-steps" class="pre"></p>
+    </section>
+    <section class="view-section" id="view-memo-section">
+      <h3>メモ</h3>
+      <p id="view-memo" class="pre"></p>
+    </section>
+    <section class="view-section" id="view-link-section">
+      <h3>参考リンク</h3>
+      <a id="view-link" class="link-open" target="_blank" rel="noopener noreferrer"></a>
+    </section>
+
+    <div class="dialog-buttons">
+      <button type="button" id="delete-button" class="button danger">削除</button>
+      <span class="spacer"></span>
+      <button type="button" id="view-close" class="button">閉じる</button>
+      <button type="button" id="edit-button" class="button primary">編集する</button>
+    </div>
+  </dialog>
+
+  <!-- 入力画面（追加と編集で同じ形を使う） -->
   <dialog id="recipe-dialog" class="dialog">
     <form id="recipe-form" method="dialog" novalidate>
       <h2 id="dialog-title" class="dialog-title">レシピを追加</h2>
@@ -63,10 +103,19 @@
         </label>
       </div>
 
-      <label class="field">
-        <span>材料</span>
-        <textarea id="f-ingredients" rows="4" maxlength="2000" placeholder="例：じゃがいも 3個"></textarea>
-      </label>
+      <div class="field">
+        <span>材料 <small class="sub-note">（「何人分」に入れた人数の分量を書く）</small></span>
+        <div class="ingredient-head">
+          <span>食材</span><span>分量</span><span>単位</span><span></span>
+        </div>
+        <div id="ingredient-rows"></div>
+        <button type="button" id="add-ingredient" class="link-button">＋ 材料を追加</button>
+        <datalist id="unit-list">
+          <option value="個"><option value="本"><option value="枚"><option value="g">
+          <option value="ml"><option value="大さじ"><option value="小さじ"><option value="カップ">
+          <option value="束"><option value="丁"><option value="片"><option value="少々"><option value="適量">
+        </datalist>
+      </div>
 
       <label class="field">
         <span>作り方</span>
@@ -85,7 +134,6 @@
       </label>
 
       <div class="dialog-buttons">
-        <button type="button" id="delete-button" class="button danger">削除</button>
         <span class="spacer"></span>
         <button type="button" id="close-button" class="button">閉じる</button>
         <button type="submit" class="button primary">保存</button>
