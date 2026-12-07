@@ -7,7 +7,14 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <p class="notice">これは見た目だけの見本です。入力した内容は保存されません（ページを開き直すと元に戻ります）。</p>
+  <p class="notice">これは見た目だけの見本です。入力した内容は保存されません（ページを開き直すと元に戻ります）。
+    <span class="theme-switch" id="theme-switch">色をくらべる：
+      <button type="button" data-theme="" class="active">いまの色</button>
+      <button type="button" data-theme="pop">A ポップ</button>
+      <button type="button" data-theme="mustard">B マスタード</button>
+      <button type="button" data-theme="colorful">C 列ごとに色</button>
+    </span>
+  </p>
 
   <header class="header">
     <h1 class="title">レシピ帳</h1>

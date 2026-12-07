@@ -581,4 +581,12 @@ document.getElementById("delete-button").addEventListener("click", () => {
   render();
 });
 
+// ---- 色の見くらべ（見本だけ） ----
+for (const button of document.querySelectorAll("#theme-switch button")) {
+  button.addEventListener("click", () => {
+    document.body.dataset.theme = button.dataset.theme;
+    for (const b of document.querySelectorAll("#theme-switch button")) b.classList.toggle("active", b === button);
+  });
+}
+
 render();
