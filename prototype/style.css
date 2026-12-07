@@ -283,55 +283,19 @@ body {
 .ingredients-table .changed { color: var(--accent); font-weight: bold; }
 .pre { white-space: pre-wrap; margin: 0; font-size: 14px; }
 
-/* ===== 色の見くらべ（見本だけ。上の帯のボタンで切りかえる） ===== */
-.theme-switch { margin-left: 12px; }
-.theme-switch button {
-  margin-left: 4px;
-  padding: 1px 8px;
-  border: 1px solid #c9b98f;
-  border-radius: 999px;
-  background: #fff;
-  font-size: 12px;
-  cursor: pointer;
-}
-.theme-switch button.active { background: #3b3228; color: #fff; }
-
-/* 列ごとの色（主食・主菜・副菜・汁物、5つ目からはくり返し） */
-.board .list:nth-child(4n+1) { --list-color: var(--c1); }
-.board .list:nth-child(4n+2) { --list-color: var(--c2); }
-.board .list:nth-child(4n+3) { --list-color: var(--c3); }
-.board .list:nth-child(4n+4) { --list-color: var(--c4); }
-
-/* A：ポップ（トマトの赤の帯 ＋ 列ごとの色の線） */
-body[data-theme="pop"] {
-  --bg: #fbf3e4;
-  --list-bg: #f3e8d4;
-  --accent: #e5533d;
-  --header-bg: #e5533d;
-  --header-text: #fff;
-  --c1: #f2b400; --c2: #f0843a; --c3: #5bb267; --c4: #3fa3d6;
-  --list-top: var(--list-color);
-}
-body[data-theme="pop"] .list-title { color: var(--list-color); }
-body[data-theme="pop"] .filter { opacity: 0.85; }
-
-/* B：マスタード（明るい黄色の帯 ＋ 緑のボタン） */
-body[data-theme="mustard"] {
-  --bg: #fcf6ea;
-  --list-bg: #f4ead7;
-  --accent: #2e8b6a;
-  --header-bg: #f4bb2f;
-  --header-text: #3b2a10;
-  --c1: #f4bb2f; --c2: #e9893f; --c3: #2e8b6a; --c4: #5aa6c9;
-  --list-top: var(--list-color);
-}
-
-/* C：列ごとに色（列の地の色をパステルにする） */
-body[data-theme="colorful"] {
-  --bg: #fbf5ea;
-  --accent: #ef7d3c;
+/* ===== 列ごとの色（栄養の3色食品群に合わせる） ===== */
+:root {
+  --bg: #fbf5ea;          /* 画面の地の色（ベージュ） */
+  --accent: #ef7d3c;      /* ボタン・タイトルの色（オレンジ） */
   --header-bg: #fff;
-  --c1: #fff1bf; --c2: #ffdcc4; --c3: #d9f0d3; --c4: #d4ebf7;
+  --c1: #fff1bf;          /* 主食：黄（ごはん・パン・めん） */
+  --c2: #ffd6d3;          /* 主菜：赤（肉・魚・卵などのタンパク質） */
+  --c3: #d9f0d3;          /* 副菜：緑（野菜のビタミン・食物繊維） */
+  --c4: #d4ebf7;          /* 汁物：水色 */
 }
-body[data-theme="colorful"] .list { background: var(--list-color); }
-body[data-theme="colorful"] .title { color: var(--accent); }
+.title { color: var(--accent); }
+.board .list:nth-child(1) { background: var(--c1); }
+.board .list:nth-child(2) { background: var(--c2); }
+.board .list:nth-child(3) { background: var(--c3); }
+.board .list:nth-child(4) { background: var(--c4); }
+/* 5つ目からの列（自分で足した列）は、ベージュのまま */
