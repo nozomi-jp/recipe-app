@@ -410,6 +410,15 @@ document.getElementById("servings-plus").addEventListener("click", () => {
   renderIngredients();
 });
 document.getElementById("view-close").addEventListener("click", () => viewDialog.close());
+// 見る画面は読むだけなので、まわりの灰色の部分をクリックしたら閉じる
+// （入力画面は、入力中にうっかり消えないように、閉じない）
+viewDialog.addEventListener("click", (e) => {
+  if (e.target !== viewDialog) return;
+  const box = viewDialog.getBoundingClientRect();
+  const inside = e.clientX >= box.left && e.clientX <= box.right
+    && e.clientY >= box.top && e.clientY <= box.bottom;
+  if (!inside) viewDialog.close();
+});
 document.getElementById("edit-button").addEventListener("click", () => {
   viewDialog.close();
   openDialog(viewing, viewing.listId);
