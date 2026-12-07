@@ -1,6 +1,6 @@
 # レシピ管理アプリ（recipe-app）
 
-料理のレシピを登録・管理する Web アプリ。初級編の最終課題。
+料理のレシピを登録・管理する Web アプリ。初級編の最終課題。要件は [docs/requirements/README.md](docs/requirements/README.md) から読む。
 
 ## 発注者への説明のしかた
 
@@ -54,5 +54,7 @@ GitHub: https://github.com/nozomi-jp/recipe-app （操作は `gh` コマンド�
 - **GitHub のルールセット**（main を保護）：main への直接 push、強制 push（force push）、main の削除を禁止。main への変更は PR からだけ入る。管理者も例外にしていない。
 
 ## その他
+
+- 要件が決まったり変わったりしたら、`docs/requirements/README.md` の該当する章と、版・改訂履歴を更新する。
 
 - パスワードなどの秘密の値やデータベースのバックアップは Git に入れない。
