@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>レシピ帳（見本）</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <p class="notice">これは見た目だけの見本です。入力した内容は保存されません（ページを開き直すと元に戻ります）。</p>
+
+  <header class="header">
+    <h1 class="title">レシピ帳</h1>
+    <input id="search" class="search" type="search" placeholder="料理名・材料でさがす">
+    <div class="filters" id="filters">
+      <button type="button" class="filter label-wa" data-genre="和風">和風</button>
+      <button type="button" class="filter label-yo" data-genre="洋風">洋風</button>
+      <button type="button" class="filter label-chu" data-genre="中華">中華</button>
+    </div>
+  </header>
+
+  <main class="board" id="board"></main>
+
+  <!-- レシピの入力画面・詳細画面（同じ形を使う） -->
+  <dialog id="recipe-dialog" class="dialog">
+    <form id="recipe-form" method="dialog" novalidate>
+      <h2 id="dialog-title" class="dialog-title">レシピを追加</h2>
+
+      <div class="photo-area">
+        <img id="photo-preview" class="photo-preview" alt="" hidden>
+        <p id="photo-empty" class="photo-empty">写真なし</p>
+        <label class="photo-button">
+          写真をえらぶ（任意）
+          <input id="photo-input" type="file" accept="image/jpeg,image/png" hidden>
+        </label>
+        <button type="button" id="photo-remove" class="link-button" hidden>写真を外す</button>
+      </div>
+
+      <label class="field">
+        <span>料理名 <em class="required">必須</em></span>
+        <input id="f-name" maxlength="50">
+        <span id="name-error" class="error" hidden>料理名を入れてください</span>
+      </label>
+
+      <div class="field">
+        <span>ジャンル</span>
+        <div class="genre-choices">
+          <label><input type="radio" name="genre" value=""> なし</label>
+          <label><input type="radio" name="genre" value="和風"> <span class="label label-wa">和風</span></label>
+          <label><input type="radio" name="genre" value="洋風"> <span class="label label-yo">洋風</span></label>
+          <label><input type="radio" name="genre" value="中華"> <span class="label label-chu">中華</span></label>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <label class="field">
+          <span>何人分</span>
+          <span class="with-unit"><input id="f-servings" type="number" min="1" max="99"> 人分</span>
+        </label>
+        <label class="field">
+          <span>調理時間</span>
+          <span class="with-unit"><input id="f-time" type="number" min="1" max="999"> 分</span>
+        </label>
+      </div>
+
+      <label class="field">
+        <span>材料</span>
+        <textarea id="f-ingredients" rows="4" maxlength="2000" placeholder="例：じゃがいも 3個"></textarea>
+      </label>
+
+      <label class="field">
+        <span>作り方</span>
+        <textarea id="f-steps" rows="5" maxlength="4000" placeholder="例：1. じゃがいもの皮をむく"></textarea>
+      </label>
+
+      <label class="field">
+        <span>メモ</span>
+        <textarea id="f-memo" rows="2" maxlength="1000" placeholder="コツ、アレンジしたいことなど"></textarea>
+      </label>
+
+      <label class="field">
+        <span>参考リンク</span>
+        <input id="f-link" type="url" placeholder="https://">
+        <a id="link-open" class="link-open" target="_blank" rel="noopener noreferrer" hidden>リンクを開く ↗</a>
+      </label>
+
+      <div class="dialog-buttons">
+        <button type="button" id="delete-button" class="button danger">削除</button>
+        <span class="spacer"></span>
+        <button type="button" id="close-button" class="button">閉じる</button>
+        <button type="submit" class="button primary">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="script.js"></script>
+</body>
+</html>
