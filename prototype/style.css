@@ -294,8 +294,16 @@ body {
   --c4: #d4ebf7;          /* 汁物：水色 */
 }
 .title { color: var(--accent); }
-.board .list:nth-child(1) { background: var(--c1); }
-.board .list:nth-child(2) { background: var(--c2); }
-.board .list:nth-child(3) { background: var(--c3); }
-.board .list:nth-child(4) { background: var(--c4); }
-/* 5つ目からの列（自分で足した列）は、ベージュのまま */
+/* 列の色は列ごとに持っていて、script.js の listColors から付ける */
+.list-tools { display: flex; align-items: center; gap: 6px; }
+.color-dot {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--border);
+  cursor: pointer;
+}
+.color-dot.selected { box-shadow: 0 0 0 2px var(--text); }
+.swatches { display: flex; gap: 6px; margin-top: 8px; }

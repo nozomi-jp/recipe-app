@@ -3,11 +3,22 @@
 
 // ---- 見本のデータ ----
 let nextId = 100;
+// 列の色（列ごとに持つ。列を消したり並べかえたりしても変わらない）
+const listColors = [
+  { key: "yellow", name: "黄", value: "#fff1bf" },
+  { key: "red", name: "赤", value: "#ffd6d3" },
+  { key: "green", name: "緑", value: "#d9f0d3" },
+  { key: "blue", name: "水色", value: "#d4ebf7" },
+  { key: "purple", name: "むらさき", value: "#e8dcf5" },
+  { key: "beige", name: "ベージュ", value: "#efe7da" },
+];
+const colorValue = (key) => (listColors.find((c) => c.key === key) ?? listColors[5]).value;
+
 const lists = [
-  { id: 1, title: "主食" },
-  { id: 2, title: "主菜" },
-  { id: 3, title: "副菜" },
-  { id: 4, title: "汁物" },
+  { id: 1, title: "主食", color: "yellow" },
+  { id: 2, title: "主菜", color: "red" },
+  { id: 3, title: "副菜", color: "green" },
+  { id: 4, title: "汁物", color: "blue" },
 ];
 // 材料は1つずつ「食材・分量・単位」に分ける。分量は「何人分」の人数のときの量
 const ing = (name, amount = "", unit = "") => ({ name, amount, unit });
@@ -89,6 +100,7 @@ function renderList(list) {
   const el = document.createElement("section");
   el.className = "list";
   el.dataset.listId = list.id;
+  el.style.background = colorValue(list.color);
 
   const header = document.createElement("div");
   header.className = "list-header";
@@ -108,7 +120,21 @@ function renderList(list) {
   del.title = "リストを削除";
   del.textContent = "✕";
   del.addEventListener("click", () => deleteList(list));
-  header.append(title, del);
+  // 色の丸：クリックするたびに次の色に変わる
+  const dot = document.createElement("button");
+  dot.type = "button";
+  dot.className = "color-dot";
+  dot.title = "クリックして列の色を変える";
+  dot.style.background = colorValue(list.color);
+  dot.addEventListener("click", () => {
+    const i = listColors.findIndex((c) => c.key === list.color);
+    list.color = listColors[(i + 1) % listColors.length].key;
+    render();
+  });
+  const tools = document.createElement("div");
+  tools.className = "list-tools";
+  tools.append(dot, del);
+  header.append(title, tools);
 
   const cards = document.createElement("div");
   cards.className = "cards";
@@ -191,14 +217,38 @@ function renderAddList() {
     const input = document.createElement("input");
     input.maxLength = 20;
     input.placeholder = "リストの名前（例：デザート）";
-    box.replaceChildren(input);
+    // 色をえらぶ丸
+    let color = "beige";
+    const swatches = document.createElement("div");
+    swatches.className = "swatches";
+    for (const c of listColors) {
+      const s = document.createElement("button");
+      s.type = "button";
+      s.className = "color-dot";
+      s.title = c.name;
+      s.style.background = c.value;
+      s.classList.toggle("selected", c.key === color);
+      // 丸を押しても入力欄から外れないようにする
+      s.addEventListener("mousedown", (e) => e.preventDefault());
+      s.addEventListener("click", () => {
+        color = c.key;
+        for (const other of swatches.children) other.classList.toggle("selected", other === s);
+        box.style.background = c.value;
+      });
+      swatches.append(s);
+    }
+    const hint = document.createElement("p");
+    hint.className = "sub-note";
+    hint.textContent = "色をえらんで、Enter キーで追加";
+    box.replaceChildren(input, swatches, hint);
+    box.style.background = colorValue(color);
     input.focus();
     let done = false;
     const finish = (save) => {
       if (done) return;
       done = true;
       const title = input.value.trim();
-      if (save && title) lists.push({ id: nextId++, title });
+      if (save && title) lists.push({ id: nextId++, title, color });
       render();
     };
     input.addEventListener("keydown", (e) => {
