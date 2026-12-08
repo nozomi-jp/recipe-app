@@ -105,18 +105,14 @@ body {
 }
 .card:hover { box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18); }
 .card.dragging { opacity: 0.4; }
-.card-photo {
-  display: block;
-  width: 100%;
-  height: 110px;
-  object-fit: cover;
-}
-.card-photo.sample {
+/* カードの目印の絵文字 */
+.card-emoji {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 44px;
-  background: linear-gradient(135deg, #f6e3c6, #ecd0a8);
+  height: 64px;
+  font-size: 38px;
+  background: linear-gradient(135deg, #fbf1e1, #f1dfc3);
 }
 .card-body { padding: 8px 10px; }
 .card-name { margin: 0 0 6px; font-size: 15px; font-weight: bold; }
@@ -184,32 +180,42 @@ body {
 .dialog::backdrop { background: rgba(40, 30, 20, 0.45); }
 .dialog-title { margin: 0 0 12px; font-size: 20px; }
 
-.photo-area {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-.photo-preview { width: 160px; height: 110px; object-fit: cover; border-radius: 8px; }
-.photo-empty {
-  width: 160px;
-  height: 110px;
-  margin: 0;
+/* 目印の絵文字を選ぶところ */
+.emoji-area { display: flex; gap: 12px; align-items: flex-start; }
+.emoji-current {
+  flex: 0 0 72px;
+  height: 72px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px dashed var(--border);
-  border-radius: 8px;
-  color: var(--sub-text);
-  font-size: 13px;
+  font-size: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #fbf1e1, #f1dfc3);
 }
-.photo-button {
-  padding: 6px 12px;
+.emoji-current.empty { font-size: 24px; color: var(--sub-text); background: none; border: 2px dashed var(--border); }
+.emoji-picker {
+  flex: 1;
+  max-height: 150px;
+  overflow-y: auto;
+  padding: 6px;
   border: 1px solid var(--border);
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 14px;
+  border-radius: 8px;
 }
+.emoji-group { margin: 6px 0 2px; font-size: 12px; font-weight: normal; color: var(--sub-text); }
+.emoji-choice {
+  width: 34px;
+  height: 34px;
+  margin: 1px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: none;
+  font-size: 22px;
+  cursor: pointer;
+}
+.emoji-choice:hover { background: #f4ecdf; }
+.emoji-choice.selected { border-color: var(--accent); background: #fdeee2; }
+.emoji-choice.none { width: auto; padding: 0 10px; font-size: 13px; }
 .link-button { border: none; background: none; color: var(--sub-text); text-decoration: underline; cursor: pointer; }
 
 .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; font-size: 14px; }
@@ -253,15 +259,17 @@ body {
 .sub-note { color: var(--sub-text); font-size: 12px; font-weight: normal; margin: 0; }
 
 /* 見る画面 */
-.view-photo:empty { display: none; }
-.view-photo img, .view-photo .sample {
-  width: 100%;
-  height: 200px;
-  object-fit: cover;
-  border-radius: 8px;
+.view-emoji:empty { display: none; }
+.view-emoji {
+  height: 120px;
   margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 72px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #fbf1e1, #f1dfc3);
 }
-.view-photo .sample { display: flex; align-items: center; justify-content: center; font-size: 72px; background: linear-gradient(135deg, #f6e3c6, #ecd0a8); }
 .view-meta { margin-bottom: 8px; font-size: 13px; }
 .view-section { border-top: 1px solid var(--border); padding: 10px 0; }
 .view-section h3 { margin: 0 0 6px; font-size: 15px; }

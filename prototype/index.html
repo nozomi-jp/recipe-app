@@ -23,7 +23,7 @@
 
   <!-- 見る画面（読むだけ。人数を変えると材料の分量を計算する） -->
   <dialog id="view-dialog" class="dialog">
-    <div id="view-photo" class="view-photo"></div>
+    <div id="view-emoji" class="view-emoji"></div>
     <h2 id="view-name" class="dialog-title"></h2>
     <div id="view-meta" class="card-meta view-meta"></div>
 
@@ -66,14 +66,12 @@
     <form id="recipe-form" method="dialog" novalidate>
       <h2 id="dialog-title" class="dialog-title">レシピを追加</h2>
 
-      <div class="photo-area">
-        <img id="photo-preview" class="photo-preview" alt="" hidden>
-        <p id="photo-empty" class="photo-empty">写真なし</p>
-        <label class="photo-button">
-          写真をえらぶ（任意）
-          <input id="photo-input" type="file" accept="image/jpeg,image/png" hidden>
-        </label>
-        <button type="button" id="photo-remove" class="link-button" hidden>写真を外す</button>
+      <div class="field">
+        <span>目印の絵文字 <small class="sub-note">（任意。ほかのレシピと同じでもよい）</small></span>
+        <div class="emoji-area">
+          <div id="emoji-current" class="emoji-current" title="いま選んでいる絵文字"></div>
+          <div id="emoji-picker" class="emoji-picker"></div>
+        </div>
       </div>
 
       <label class="field">
