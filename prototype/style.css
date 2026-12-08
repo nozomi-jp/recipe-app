@@ -120,6 +120,7 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-height: 20px;   /* ラベル・時間・人数がなくても、カードの高さをそろえる */
   font-size: 12px;
   color: var(--sub-text);
 }
