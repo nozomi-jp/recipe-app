@@ -48,6 +48,9 @@ const recipes = [
       ing("水", "400", "ml")], steps: "", memo: "", link: "" },
 ];
 
+// 目印の絵文字を選ばなかったときに出す絵文字
+const DEFAULT_EMOJI = "🍽️";
+
 // 単位のうち、数の前に書くもの（例：大さじ 2）
 const unitsBeforeNumber = ["大さじ", "小さじ", "カップ"];
 
@@ -155,12 +158,11 @@ function renderCard(recipe) {
   card.draggable = true;
   card.dataset.id = recipe.id;
 
-  if (recipe.emoji) {
-    const box = document.createElement("div");
-    box.className = "card-emoji";
-    box.textContent = recipe.emoji;
-    card.append(box);
-  }
+  // 目印の絵文字（選んでいなければ 🍽️）
+  const emojiBox = document.createElement("div");
+  emojiBox.className = "card-emoji";
+  emojiBox.textContent = recipe.emoji || DEFAULT_EMOJI;
+  card.append(emojiBox);
 
   const body = document.createElement("div");
   body.className = "card-body";
@@ -370,7 +372,7 @@ let viewServings = null;
 function openView(recipe) {
   viewing = recipe;
   viewServings = recipe.servings;
-  document.getElementById("view-emoji").textContent = recipe.emoji;
+  document.getElementById("view-emoji").textContent = recipe.emoji || DEFAULT_EMOJI;
   document.getElementById("view-name").textContent = recipe.name;
   const meta = document.getElementById("view-meta");
   meta.replaceChildren();
@@ -549,7 +551,8 @@ function buildEmojiPicker() {
   const none = document.createElement("button");
   none.type = "button";
   none.className = "emoji-choice none";
-  none.textContent = "なし";
+  none.textContent = DEFAULT_EMOJI;
+  none.title = "とくに決めない（🍽️ を出す）";
   none.dataset.emoji = "";
   emojiPicker.append(none);
   for (const [title, list] of emojiGroups) {
@@ -574,8 +577,7 @@ function buildEmojiPicker() {
 
 function setEmoji(emoji) {
   dialogEmoji = emoji;
-  emojiCurrent.textContent = emoji || "？";
-  emojiCurrent.classList.toggle("empty", !emoji);
+  emojiCurrent.textContent = emoji || DEFAULT_EMOJI;
   for (const b of emojiPicker.querySelectorAll(".emoji-choice")) {
     b.classList.toggle("selected", b.dataset.emoji === emoji);
   }

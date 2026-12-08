@@ -192,7 +192,6 @@ body {
   border-radius: 12px;
   background: linear-gradient(135deg, #fbf1e1, #f1dfc3);
 }
-.emoji-current.empty { font-size: 24px; color: var(--sub-text); background: none; border: 2px dashed var(--border); }
 .emoji-picker {
   flex: 1;
   max-height: 150px;
@@ -215,7 +214,7 @@ body {
 }
 .emoji-choice:hover { background: #f4ecdf; }
 .emoji-choice.selected { border-color: var(--accent); background: #fdeee2; }
-.emoji-choice.none { width: auto; padding: 0 10px; font-size: 13px; }
+.emoji-choice.none { margin-bottom: 2px; }
 .link-button { border: none; background: none; color: var(--sub-text); text-decoration: underline; cursor: pointer; }
 
 .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; font-size: 14px; }
