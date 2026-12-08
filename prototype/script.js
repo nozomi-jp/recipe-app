@@ -28,7 +28,7 @@ const recipes = [
       ing("ごはん", "2", "杯"), ing("しょうゆ", "2", "大さじ"), ing("みつば", "", "適量")],
     steps: "1. 玉ねぎを薄切りにする\n2. だしで鶏肉と玉ねぎを煮る\n3. 卵でとじて、ごはんにのせる",
     memo: "卵は2回に分けて入れると、ふんわりする", link: "" },
-  { id: 12, listId: 1, name: "ナポリタン", genre: "洋風", servings: 2, time: 15, emoji: "",
+  { id: 12, listId: 1, name: "ナポリタン", genre: "洋風", servings: 2, time: 15, emoji: "🍝",
     ingredients: [ing("スパゲッティ", "200", "g"), ing("ピーマン", "1", "個"), ing("ウインナー", "4", "本"),
       ing("ケチャップ", "4", "大さじ")],
     steps: "", memo: "", link: "https://example.com/napolitan" },
@@ -36,10 +36,10 @@ const recipes = [
     ingredients: [ing("じゃがいも", "3", "個"), ing("牛肉", "200", "g"), ing("にんじん", "1", "本"),
       ing("玉ねぎ", "1", "個"), ing("砂糖", "2", "大さじ"), ing("しょうゆ", "3", "大さじ")],
     steps: "1. 野菜を切る\n2. 肉を炒めて、野菜を入れる\n3. 調味料を入れて、20分煮る", memo: "", link: "" },
-  { id: 22, listId: 2, name: "麻婆豆腐", genre: "中華", servings: 2, time: 20, emoji: "",
+  { id: 22, listId: 2, name: "麻婆豆腐", genre: "中華", servings: 2, time: 20, emoji: "🍲",
     ingredients: [ing("豆腐", "1", "丁"), ing("ひき肉", "150", "g"), ing("豆板醤", "1", "小さじ")],
     steps: "", memo: "辛さは豆板醤で調整", link: "" },
-  { id: 31, listId: 3, name: "ほうれん草のおひたし", genre: "和風", servings: 2, time: 10, emoji: "",
+  { id: 31, listId: 3, name: "ほうれん草のおひたし", genre: "和風", servings: 2, time: 10, emoji: "🥬",
     ingredients: [ing("ほうれん草", "1", "束"), ing("かつお節", "", "適量")], steps: "", memo: "", link: "" },
   { id: 32, listId: 3, name: "ポテトサラダ", genre: "", servings: null, time: null, emoji: "",
     ingredients: [ing("じゃがいも"), ing("きゅうり"), ing("マヨネーズ")], steps: "", memo: "", link: "" },
@@ -47,6 +47,9 @@ const recipes = [
     ingredients: [ing("乾燥わかめ", "2", "g"), ing("ごま", "1", "小さじ"), ing("鶏がらスープの素", "1", "小さじ"),
       ing("水", "400", "ml")], steps: "", memo: "", link: "" },
 ];
+
+// 目印の絵文字を選ばなかったときに出す絵文字
+const DEFAULT_EMOJI = "🍽️";
 
 // 単位のうち、数の前に書くもの（例：大さじ 2）
 const unitsBeforeNumber = ["大さじ", "小さじ", "カップ"];
@@ -67,17 +70,13 @@ const field = {
   memo: document.getElementById("f-memo"),
   link: document.getElementById("f-link"),
 };
-const photoInput = document.getElementById("photo-input");
-const photoPreview = document.getElementById("photo-preview");
-const photoEmpty = document.getElementById("photo-empty");
-const photoRemove = document.getElementById("photo-remove");
 const linkOpen = document.getElementById("link-open");
 const nameError = document.getElementById("name-error");
 
 let selectedGenre = "";      // 絞り込み中のジャンル（"" は絞り込みなし）
 let editing = null;          // 詳細画面で開いているレシピ（追加のときは null）
 let addingToListId = null;   // 追加するリスト
-let dialogPhoto = "";        // 入力画面で選んでいる写真
+let dialogEmoji = "";        // 入力画面で選んでいる絵文字
 let snapshot = "";           // 開いたときの入力内容（変わったかどうかを調べるため）
 
 // ---- 表示 ----
@@ -159,19 +158,11 @@ function renderCard(recipe) {
   card.draggable = true;
   card.dataset.id = recipe.id;
 
-  if (recipe.photo) {
-    const img = document.createElement("img");
-    img.className = "card-photo";
-    img.src = recipe.photo;
-    img.alt = "";
-    card.append(img);
-  } else if (recipe.emoji) {
-    // 見本の写真のかわり
-    const box = document.createElement("div");
-    box.className = "card-photo sample";
-    box.textContent = recipe.emoji;
-    card.append(box);
-  }
+  // 目印の絵文字（選んでいなければ 🍽️）
+  const emojiBox = document.createElement("div");
+  emojiBox.className = "card-emoji";
+  emojiBox.textContent = recipe.emoji || DEFAULT_EMOJI;
+  card.append(emojiBox);
 
   const body = document.createElement("div");
   body.className = "card-body";
@@ -381,19 +372,7 @@ let viewServings = null;
 function openView(recipe) {
   viewing = recipe;
   viewServings = recipe.servings;
-  const photo = document.getElementById("view-photo");
-  photo.replaceChildren();
-  if (recipe.photo) {
-    const img = document.createElement("img");
-    img.src = recipe.photo;
-    img.alt = "";
-    photo.append(img);
-  } else if (recipe.emoji) {
-    const box = document.createElement("div");
-    box.className = "sample";
-    box.textContent = recipe.emoji;
-    photo.append(box);
-  }
+  document.getElementById("view-emoji").textContent = recipe.emoji || DEFAULT_EMOJI;
   document.getElementById("view-name").textContent = recipe.name;
   const meta = document.getElementById("view-meta");
   meta.replaceChildren();
@@ -523,7 +502,7 @@ function currentValues() {
   return JSON.stringify({
     name: field.name.value, genre, servings: field.servings.value, time: field.time.value,
     ingredients: readIngredients(), steps: field.steps.value, memo: field.memo.value,
-    link: field.link.value, photo: dialogPhoto,
+    link: field.link.value, emoji: dialogEmoji,
   });
 }
 
@@ -548,7 +527,7 @@ function openDialog(recipe, listId) {
     addIngredientRow();
     addIngredientRow();
   }
-  setPhoto(recipe?.photo ?? "");
+  setEmoji(recipe?.emoji ?? "");
   updateLink();
 
   snapshot = currentValues();
@@ -556,21 +535,54 @@ function openDialog(recipe, listId) {
   field.name.focus();
 }
 
-function setPhoto(url) {
-  dialogPhoto = url;
-  photoPreview.hidden = !url;
-  photoEmpty.hidden = !!url;
-  photoRemove.hidden = !url;
-  if (url) photoPreview.src = url;
-  else photoPreview.removeAttribute("src");
+// ---- 目印の絵文字 ----
+// 選べる絵文字（料理に合いそうなものを、なかまごとに並べる）
+const emojiGroups = [
+  ["ごはん・パン・めん", "🍚🍙🍛🍜🍝🍞🥐🥪🍕🍔🌮🍣🍱🥟"],
+  ["肉・魚・卵", "🍖🍗🥩🥓🐟🐠🍤🦐🦀🦑🥚🍳🍢"],
+  ["野菜・きのこ・豆", "🥗🥦🥕🥔🍅🥒🌽🍆🫑🥬🧅🍄🫘🥜"],
+  ["汁物・なべ", "🥣🍲🥘🍵"],
+  ["おやつ・くだもの", "🍰🍮🍩🍪🍨🍡🍓🍎🍌🍑🍇🍋"],
+];
+const emojiPicker = document.getElementById("emoji-picker");
+const emojiCurrent = document.getElementById("emoji-current");
+
+function buildEmojiPicker() {
+  const none = document.createElement("button");
+  none.type = "button";
+  none.className = "emoji-choice none";
+  none.textContent = DEFAULT_EMOJI;
+  none.title = "とくに決めない（🍽️ を出す）";
+  none.dataset.emoji = "";
+  emojiPicker.append(none);
+  for (const [title, list] of emojiGroups) {
+    const label = document.createElement("p");
+    label.className = "emoji-group";
+    label.textContent = title;
+    emojiPicker.append(label);
+    for (const emoji of Array.from(list)) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "emoji-choice";
+      button.textContent = emoji;
+      button.dataset.emoji = emoji;
+      emojiPicker.append(button);
+    }
+  }
+  emojiPicker.addEventListener("click", (e) => {
+    const button = e.target.closest(".emoji-choice");
+    if (button) setEmoji(button.dataset.emoji);
+  });
 }
 
-photoInput.addEventListener("change", () => {
-  const file = photoInput.files[0];
-  if (file) setPhoto(URL.createObjectURL(file));
-  photoInput.value = "";
-});
-photoRemove.addEventListener("click", () => setPhoto(""));
+function setEmoji(emoji) {
+  dialogEmoji = emoji;
+  emojiCurrent.textContent = emoji || DEFAULT_EMOJI;
+  for (const b of emojiPicker.querySelectorAll(".emoji-choice")) {
+    b.classList.toggle("selected", b.dataset.emoji === emoji);
+  }
+}
+buildEmojiPicker();
 
 function updateLink() {
   const url = field.link.value.trim();
@@ -613,12 +625,12 @@ form.addEventListener("submit", (e) => {
     steps: field.steps.value,
     memo: field.memo.value,
     link: field.link.value.trim(),
-    photo: dialogPhoto,
+    emoji: dialogEmoji,
   };
   if (editing) {
     Object.assign(editing, values);
   } else {
-    recipes.push({ id: nextId++, listId: addingToListId, emoji: "", ...values });
+    recipes.push({ id: nextId++, listId: addingToListId, ...values });
   }
   render();
   if (editing) openView(editing);   // 保存したら、見る画面に戻る
