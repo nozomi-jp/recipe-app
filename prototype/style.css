@@ -105,14 +105,14 @@ body {
 }
 .card:hover { box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18); }
 .card.dragging { opacity: 0.4; }
-/* カードの目印の絵文字 */
+/* カードの目印の絵文字（料理名の左に置く） */
+.card { display: flex; align-items: center; }
+.card-body { flex: 1; min-width: 0; }
 .card-emoji {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 64px;
+  flex: 0 0 auto;
+  padding-left: 10px;
   font-size: 38px;
-  background: linear-gradient(135deg, #fbf1e1, #f1dfc3);
+  line-height: 1;
 }
 .card-body { padding: 8px 10px; }
 .card-name { margin: 0 0 6px; font-size: 15px; font-weight: bold; }
@@ -259,17 +259,10 @@ body {
 .sub-note { color: var(--sub-text); font-size: 12px; font-weight: normal; margin: 0; }
 
 /* 見る画面 */
+.view-title-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.view-title-row .dialog-title { margin: 0; }
 .view-emoji:empty { display: none; }
-.view-emoji {
-  height: 120px;
-  margin-bottom: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 72px;
-  border-radius: 8px;
-  background: linear-gradient(135deg, #fbf1e1, #f1dfc3);
-}
+.view-emoji { font-size: 38px; line-height: 1; }
 .view-meta { margin-bottom: 8px; font-size: 13px; }
 .view-section { border-top: 1px solid var(--border); padding: 10px 0; }
 .view-section h3 { margin: 0 0 6px; font-size: 15px; }
