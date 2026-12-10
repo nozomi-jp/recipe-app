@@ -10,10 +10,10 @@ const listColors = [
   { key: "green", name: "裏葉柳", value: "#c1d8ac" },
   { key: "blue", name: "うすい秘色色", value: "#bcd8e0" },
   { key: "purple", name: "うすい藤色", value: "#cfd0e8" },
-  { key: "cake", name: "白茶", value: "#ddbb99" },
-  { key: "linen", name: "亜麻色（色を選ばなかったとき）", value: "#d6c6af" },
+  { key: "linen", name: "亜麻色", value: "#d6c6af" },
+  { key: "silver", name: "白鼠（色を選ばなかったとき）", value: "#dcdddd" },
 ];
-const DEFAULT_LIST_COLOR = "linen";   // 色を選ばなかったときは亜麻色
+const DEFAULT_LIST_COLOR = "silver";   // 色を選ばなかったときは白鼠
 const colorValue = (key) => (listColors.find((c) => c.key === key) ?? listColors.find((c) => c.key === DEFAULT_LIST_COLOR)).value;
 
 const lists = [
