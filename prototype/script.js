@@ -10,9 +10,11 @@ const listColors = [
   { key: "green", name: "裏葉柳", value: "#c1d8ac" },
   { key: "blue", name: "うすい秘色色", value: "#bcd8e0" },
   { key: "purple", name: "うすい藤色", value: "#cfd0e8" },
-  { key: "beige", name: "ベージュ", value: "#efe7da" },
+  { key: "cake", name: "白茶", value: "#ddbb99" },
+  { key: "linen", name: "亜麻色（色を選ばなかったとき）", value: "#d6c6af" },
 ];
-const colorValue = (key) => (listColors.find((c) => c.key === key) ?? listColors[5]).value;
+const DEFAULT_LIST_COLOR = "linen";   // 色を選ばなかったときは亜麻色
+const colorValue = (key) => (listColors.find((c) => c.key === key) ?? listColors.find((c) => c.key === DEFAULT_LIST_COLOR)).value;
 
 const lists = [
   { id: 1, title: "主食", color: "yellow" },
@@ -209,7 +211,7 @@ function renderAddList() {
     input.maxLength = 20;
     input.placeholder = "リストの名前（例：デザート）";
     // 色をえらぶ丸
-    let color = "beige";
+    let color = DEFAULT_LIST_COLOR;
     const swatches = document.createElement("div");
     swatches.className = "swatches";
     for (const c of listColors) {

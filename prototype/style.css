@@ -154,7 +154,7 @@ body {
 .add-button:hover, .add-list:hover { background: rgba(0, 0, 0, 0.06); }
 .add-list-box {
   flex: 0 0 220px;
-  background: rgba(239, 231, 218, 0.6);
+  background: rgba(214, 198, 175, 0.4);   /* 亜麻色をうすくした色 */
   border-radius: 10px;
   padding: 4px 10px 10px;
 }
