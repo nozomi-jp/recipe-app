@@ -121,20 +121,24 @@ function renderList(list) {
   del.title = "リストを削除";
   del.textContent = "✕";
   del.addEventListener("click", () => deleteList(list));
-  // 色の丸：クリックするたびに次の色に変わる
-  const dot = document.createElement("button");
-  dot.type = "button";
-  dot.className = "color-dot";
-  dot.title = "クリックして列の色を変える";
-  dot.style.background = colorValue(list.color);
-  dot.addEventListener("click", () => {
-    const i = listColors.findIndex((c) => c.key === list.color);
-    list.color = listColors[(i + 1) % listColors.length].key;
-    render();
+  // パレットのボタン：押すと色の一覧が出て、選んだ色に変わる
+  const paletteWrap = document.createElement("div");
+  paletteWrap.className = "palette-wrap";
+  const paletteButton = document.createElement("button");
+  paletteButton.type = "button";
+  paletteButton.className = "palette-button";
+  paletteButton.title = "列の色を変える";
+  paletteButton.textContent = "🎨";
+  paletteButton.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isOpen = paletteWrap.querySelector(".palette-pop");
+    closePalettes();
+    if (!isOpen) paletteWrap.append(renderPalette(list));
   });
+  paletteWrap.append(paletteButton);
   const tools = document.createElement("div");
   tools.className = "list-tools";
-  tools.append(dot, del);
+  tools.append(paletteWrap, del);
   header.append(title, tools);
 
   const cards = document.createElement("div");
@@ -153,6 +157,46 @@ function renderList(list) {
   el.append(header, cards, add);
   return el;
 }
+
+// 色の一覧（パレット）
+function renderPalette(list) {
+  const pop = document.createElement("div");
+  pop.className = "palette-pop";
+  pop.addEventListener("click", (e) => e.stopPropagation());
+  const title = document.createElement("p");
+  title.className = "palette-title";
+  title.textContent = "列の色をえらぶ";
+  const grid = document.createElement("div");
+  grid.className = "palette-grid";
+  for (const c of listColors) {
+    const s = document.createElement("button");
+    s.type = "button";
+    s.className = "palette-choice";
+    s.classList.toggle("selected", c.key === list.color);
+    const dot = document.createElement("span");
+    dot.className = "palette-dot";
+    dot.style.background = c.value;
+    const name = document.createElement("span");
+    name.textContent = c.name.replace("（色を選ばなかったとき）", "");
+    s.append(dot, name);
+    s.addEventListener("click", () => {
+      list.color = c.key;
+      render();
+    });
+    grid.append(s);
+  }
+  pop.append(title, grid);
+  return pop;
+}
+
+function closePalettes() {
+  for (const pop of document.querySelectorAll(".palette-pop")) pop.remove();
+}
+// パレットの外をクリックしたり、Esc キーを押したりしたら閉じる
+document.addEventListener("click", closePalettes);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closePalettes();
+});
 
 function renderCard(recipe) {
   const card = document.createElement("article");
