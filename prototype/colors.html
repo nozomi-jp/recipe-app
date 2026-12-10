@@ -7,7 +7,7 @@
   <style>
     :root {
       --bg: #fbf5ea; --accent: #ef7d3c;
-      --c1: #fff1bf; --c2: #ffd6d3; --c3: #d9f0d3; --c4: #d4ebf7; --c5: #e8dcf5;
+      --c1: #fff1bf; --c2: #ffd6d3; --c3: #d9f0d3; --c4: #d4ebf7; --c5: #e8dcf5; --c6: #efe7da;
       --wa: #2f6b2a; --yo: #9a4a00; --chu: #a52a1f;
     }
     * { box-sizing: border-box; }
@@ -110,6 +110,12 @@
             <div class="p-card"><span class="e">🍮</span><div><div class="n">プリン</div></div></div>
             <div class="p-add">＋ レシピを追加</div>
           </div>
+          <div class="p-list" style="background: var(--c6)">
+            <h3>お菓子</h3>
+            <div class="p-card"><span class="e">🍪</span><div><div class="n">クッキー</div></div></div>
+            <div class="p-card"><span class="e">🍰</span><div><div class="n">パウンドケーキ</div></div></div>
+            <div class="p-add">＋ レシピを追加</div>
+          </div>
         </div>
         <div class="p-buttons">
           <span class="p-button sub">閉じる</span>
@@ -151,6 +157,10 @@
         ["いまのむらさき", "#e8dcf5"], ["藤色", "#bbbcde"], ["藤鼠", "#a6a5c4"], ["紅藤色", "#cca6bf"],
         ["薄色", "#a89dac"], ["藤紫", "#a59aca"], ["若紫", "#bc64a4"], ["桔梗色", "#5654a2"],
         ["菫色", "#7058a3"], ["暁鼠", "#d3cfd9"], ["うすい藤色（藤色を白によせた色）", "#cfd0e8"], ["半色", "#a69abd"], ["鳩羽鼠", "#9e8b8e"] ] },
+      { key: "c6", title: "ベージュ → 色を選ばなかった列", note: "（見本ではお菓子の列。焼き菓子を思わせる色も入れた）", choices: [
+        ["いまのベージュ", "#efe7da"], ["練色", "#ede4cd"], ["砂色", "#dcd3b2"], ["白鼠", "#dcdddd"],
+        ["鳥の子色（カスタード）", "#fff1cf"], ["肌色（クッキー生地）", "#fce2c4"], ["香色（焼き色）", "#efcd9a"],
+        ["亜麻色", "#d6c6af"], ["白茶（パウンドケーキ）", "#ddbb99"], ["白橡", "#cbb994"], ["小麦色（こんがり）", "#e49e61"] ] },
       { key: "wa", title: "ラベル「和風」の色", note: "（文字の色。地はそのうすい色）", choices: [
         ["いまの緑", "#2f6b2a"], ["抹茶色", "#c5c56a"], ["鶯色", "#928c36"] ] },
       { key: "yo", title: "ラベル「洋風」の色", note: "", choices: [
