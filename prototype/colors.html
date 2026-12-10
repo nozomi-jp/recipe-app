@@ -157,6 +157,7 @@
     function applyLabels() {
       const map = { wa: ".label-wa", yo: ".label-yo", chu: ".label-chu" };
       for (const [key, selector] of Object.entries(map)) {
+        if (!selected[key]) continue;
         for (const el of document.querySelectorAll(selector)) {
           el.style.color = `color-mix(in srgb, ${selected[key]} 75%, black)`;
           el.style.background = `color-mix(in srgb, ${selected[key]} 20%, white)`;
@@ -168,6 +169,7 @@
       const body = document.getElementById("summary");
       body.replaceChildren();
       for (const place of places) {
+        if (!selected[place.key]) continue;   // まだ表示していない場所は、とばす
         const [name, code] = place.choices.find((c) => c[1] === selected[place.key]);
         const tr = document.createElement("tr");
         const a = document.createElement("td");
