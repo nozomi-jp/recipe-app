@@ -17,7 +17,7 @@
     .lead { margin: 0 0 12px; font-size: 13px; color: #6b5f52; }
 
     /* 左：色の候補 */
-    .picker { flex: 0 0 520px; }
+    .picker { flex: 0 0 640px; }
     .place { background: #fff; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
     .place h2 { margin: 0 0 8px; font-size: 15px; }
     .place h2 small { font-weight: normal; color: #7a6d5f; }
@@ -120,20 +120,30 @@
   <script>
     // 場所ごとの候補。最初の1つが「いまの色」
     const places = [
-      { key: "bg", title: "画面の地", note: "", choices: [
+      { key: "bg", title: "画面の地", note: "（象牙色に決定）", initial: "#f8f4e6", choices: [
         ["いまのベージュ", "#fbf5ea"], ["生成り色", "#fbfaf5"], ["象牙色", "#f8f4e6"], ["鳥の子色", "#fff1cf"] ] },
       { key: "accent", title: "タイトル・ボタン", note: "", choices: [
         ["いまのオレンジ", "#ef7d3c"], ["柿色", "#ed6d3d"], ["朱色", "#eb6101"], ["東雲色", "#f19072"] ] },
-      { key: "c1", title: "主食の列", note: "（黄）", choices: [
-        ["いまの黄", "#fff1bf"], ["鳥の子色", "#fff1cf"], ["淡黄", "#f8e58c"], ["卵色", "#fcd575"] ] },
-      { key: "c2", title: "主菜の列", note: "（赤）", choices: [
-        ["いまの赤", "#ffd6d3"], ["桜色", "#fef4f4"], ["鴇色", "#f4b3c2"], ["珊瑚色", "#f5b1aa"] ] },
-      { key: "c3", title: "副菜の列", note: "（緑）", choices: [
-        ["いまの緑", "#d9f0d3"], ["白緑", "#d6e9ca"], ["若苗色", "#c7dc68"], ["萌黄", "#aacf53"] ] },
-      { key: "c4", title: "汁物の列", note: "（水色）", choices: [
-        ["いまの水色", "#d4ebf7"], ["白藍", "#c1e4e9"], ["水色", "#bce2e8"], ["瓶覗", "#a2d7dd"] ] },
-      { key: "c5", title: "足した列のむらさき", note: "（見本ではデザートの列）", choices: [
-        ["いまのむらさき", "#e8dcf5"], ["藤色", "#bbbcde"], ["藤紫", "#a59aca"] ] },
+      { key: "c1", title: "黄 → 主食の列", note: "（うすい色から濃い色へ）", choices: [
+        ["いまの黄", "#fff1bf"], ["鳥の子色", "#fff1cf"], ["練色", "#ede4cd"], ["蒸栗色", "#ebe1a9"],
+        ["女郎花", "#f2f2b0"], ["淡黄", "#f8e58c"], ["刈安色", "#f5e56b"], ["菜の花色", "#ffec47"],
+        ["卵色", "#fcd575"], ["承和色", "#f8b862"], ["山吹色", "#f8b500"] ] },
+      { key: "c2", title: "赤 → 主菜の列", note: "（うすい色から濃い色へ）", choices: [
+        ["いまの赤", "#ffd6d3"], ["桜色", "#fef4f4"], ["薄桜", "#fdeff2"], ["灰桜", "#e8d3d1"],
+        ["鴇色", "#f4b3c2"], ["撫子色", "#eebbcb"], ["珊瑚色", "#f5b1aa"], ["紅梅色", "#f2a0a1"],
+        ["桃色", "#f09199"], ["薄紅", "#f0908d"] ] },
+      { key: "c3", title: "緑 → 副菜の列", note: "（うすい色から濃い色へ）", choices: [
+        ["いまの緑", "#d9f0d3"], ["白緑", "#d6e9ca"], ["柳色", "#a8c97f"], ["若苗色", "#c7dc68"],
+        ["抹茶色", "#c5c56a"], ["萌黄", "#aacf53"], ["若草色", "#c3d825"], ["青磁色", "#7ebea5"],
+        ["若竹色", "#68be8d"], ["薄緑", "#69b076"] ] },
+      { key: "c4", title: "青 → 汁物の列", note: "（うすい色から濃い色へ）", choices: [
+        ["いまの水色", "#d4ebf7"], ["白藍", "#c1e4e9"], ["水色", "#bce2e8"], ["秘色色", "#abced8"],
+        ["瓶覗", "#a2d7dd"], ["空色", "#a0d8ef"], ["白群", "#83ccd2"], ["勿忘草色", "#89c3eb"],
+        ["浅葱色", "#00a3af"] ] },
+      { key: "c5", title: "紫 → 足した列", note: "（見本ではデザートの列）", choices: [
+        ["いまのむらさき", "#e8dcf5"], ["藤色", "#bbbcde"], ["藤鼠", "#a6a5c4"], ["紅藤色", "#cca6bf"],
+        ["薄色", "#a89dac"], ["藤紫", "#a59aca"], ["若紫", "#bc64a4"], ["桔梗色", "#5654a2"],
+        ["菫色", "#7058a3"] ] },
       { key: "wa", title: "ラベル「和風」の色", note: "（文字の色。地はそのうすい色）", choices: [
         ["いまの緑", "#2f6b2a"], ["抹茶色", "#c5c56a"], ["鶯色", "#928c36"] ] },
       { key: "yo", title: "ラベル「洋風」の色", note: "", choices: [
@@ -219,7 +229,7 @@
       });
       box.append(h, choices);
       root.append(box);
-      choose(place, place.choices[0][1], choices);
+      choose(place, place.initial ?? place.choices[0][1], choices);
     }
   </script>
 </body>
