@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>色の見本帳（和の色）</title>
+  <style>
+    :root {
+      --bg: #fbf5ea; --accent: #ef7d3c;
+      --c1: #fff1bf; --c2: #ffd6d3; --c3: #d9f0d3; --c4: #d4ebf7; --c5: #e8dcf5; --c6: #efe7da;
+      --wa: #2f6b2a; --yo: #9a4a00; --chu: #a52a1f;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Yu Gothic UI", "Meiryo", sans-serif; color: #3b3228; background: #f2f0ec; }
+    .page { display: flex; gap: 20px; padding: 16px; align-items: flex-start; }
+    h1 { margin: 0 0 4px; font-size: 20px; }
+    .lead { margin: 0 0 12px; font-size: 13px; color: #6b5f52; }
+
+    /* 左：色の候補 */
+    .picker { flex: 0 0 640px; }
+    .place { background: #fff; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+    .place h2 { margin: 0 0 8px; font-size: 15px; }
+    .place h2 small { font-weight: normal; color: #7a6d5f; }
+    .choices { display: flex; flex-wrap: wrap; gap: 8px; }
+    .choice {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      width: 112px; padding: 6px; border: 2px solid transparent; border-radius: 10px;
+      background: none; cursor: pointer; font: inherit;
+    }
+    .choice:hover { background: #f6f2ec; }
+    .choice.selected { border-color: #3b3228; background: #f6f2ec; }
+    .swatch { width: 100%; height: 40px; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.12); }
+    .choice .name { font-size: 12px; font-weight: bold; line-height: 1.3; text-align: center; }
+    .choice .code { font-size: 11px; color: #7a6d5f; font-family: Consolas, monospace; }
+    .choice .now { font-size: 10px; color: #fff; background: #7a6d5f; border-radius: 999px; padding: 0 6px; }
+
+    /* 右：見本のボード（スクロールしても見えるように固定） */
+    .preview-area { flex: 1; position: sticky; top: 16px; }
+    .preview { background: var(--bg); border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
+    .p-header { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: #fff; border-bottom: 1px solid #e6dccd; }
+    .p-title { margin: 0; font-size: 20px; color: var(--accent); }
+    .p-search { flex: 1; padding: 5px 8px; border: 1px solid #ddd2c2; border-radius: 6px; font-size: 13px; color: #9a8f82; }
+    .p-board { display: flex; gap: 10px; padding: 12px; overflow-x: auto; }
+    .p-list { flex: 0 0 170px; border-radius: 10px; padding: 8px; }
+    .p-list h3 { margin: 0 0 6px; font-size: 14px; }
+    .p-card { display: flex; align-items: center; gap: 6px; background: #fff; border-radius: 8px; padding: 6px 8px; margin-bottom: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.12); }
+    .p-card .e { font-size: 26px; line-height: 1; }
+    .p-card .n { font-size: 13px; font-weight: bold; }
+    .p-label { display: inline-block; margin-top: 2px; padding: 0 7px; border-radius: 999px; font-size: 11px; font-weight: bold; }
+    .p-add { font-size: 12px; color: #7a6d5f; padding: 4px; }
+    .p-buttons { display: flex; gap: 8px; padding: 0 12px 12px; }
+    .p-button { padding: 6px 14px; border-radius: 6px; font-size: 13px; font-weight: bold; color: #fff; background: var(--accent); }
+    .p-button.sub { color: #3b3228; background: #fff; border: 1px solid #ddd2c2; font-weight: normal; }
+
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; }
+    .preset { padding: 6px 12px; border: 1px solid #ddd2c2; border-radius: 999px; background: #fff; font: inherit; font-size: 13px; cursor: pointer; }
+    .preset:hover { background: #f6f2ec; }
+    .summary { margin-top: 12px; background: #fff; border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+    .summary h2 { margin: 0 0 6px; font-size: 15px; }
+    .summary table { border-collapse: collapse; width: 100%; }
+    .summary td { padding: 3px 6px; border-bottom: 1px dotted #ddd2c2; }
+    .summary td:last-child { font-family: Consolas, monospace; }
+    .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: -1px; margin-right: 4px; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.15); }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="picker">
+      <h1>色の見本帳（和の色）</h1>
+      <p class="lead">色をクリックすると、右の見本にすぐ反映されます。「いま」と書いてあるのが、いまの色です。<br>
+        色コードは、和色の一覧によく載っている値です（一覧によって少しちがうことがあります）。</p>
+      <section class="place">
+        <h2>おすすめの組み合わせ <small>（押すと、まとめて選ばれます）</small></h2>
+        <div class="presets" id="presets"></div>
+      </section>
+      <div id="places"></div>
+    </div>
+
+    <div class="preview-area">
+      <div class="preview">
+        <div class="p-header">
+          <h2 class="p-title">レシピ帳</h2>
+          <div class="p-search">料理名・材料でさがす</div>
+        </div>
+        <div class="p-board">
+          <div class="p-list" style="background: var(--c1)">
+            <h3>主食</h3>
+            <div class="p-card"><span class="e">🍚</span><div><div class="n">親子丼</div><span class="p-label label-wa">和風</span></div></div>
+            <div class="p-card"><span class="e">🍝</span><div><div class="n">ナポリタン</div><span class="p-label label-yo">洋風</span></div></div>
+            <div class="p-add">＋ レシピを追加</div>
+          </div>
+          <div class="p-list" style="background: var(--c2)">
+            <h3>主菜</h3>
+            <div class="p-card"><span class="e">🥔</span><div><div class="n">肉じゃが</div><span class="p-label label-wa">和風</span></div></div>
+            <div class="p-card"><span class="e">🍲</span><div><div class="n">麻婆豆腐</div><span class="p-label label-chu">中華</span></div></div>
+            <div class="p-add">＋ レシピを追加</div>
+          </div>
+          <div class="p-list" style="background: var(--c3)">
+            <h3>副菜</h3>
+            <div class="p-card"><span class="e">🥬</span><div><div class="n">おひたし</div><span class="p-label label-wa">和風</span></div></div>
+            <div class="p-add">＋ レシピを追加</div>
+          </div>
+          <div class="p-list" style="background: var(--c4)">
+            <h3>汁物</h3>
+            <div class="p-card"><span class="e">🥣</span><div><div class="n">わかめスープ</div><span class="p-label label-chu">中華</span></div></div>
+            <div class="p-add">＋ レシピを追加</div>
+          </div>
+          <div class="p-list" style="background: var(--c5)">
+            <h3>デザート</h3>
+            <div class="p-card"><span class="e">🍮</span><div><div class="n">プリン</div></div></div>
+            <div class="p-add">＋ レシピを追加</div>
+          </div>
+          <div class="p-list" style="background: var(--c6)">
+            <h3>お菓子</h3>
+            <div class="p-card"><span class="e">🍪</span><div><div class="n">クッキー</div></div></div>
+            <div class="p-card"><span class="e">🍰</span><div><div class="n">パウンドケーキ</div></div></div>
+            <div class="p-add">＋ レシピを追加</div>
+          </div>
+        </div>
+        <div class="p-buttons">
+          <span class="p-button sub">閉じる</span>
+          <span class="p-button">保存</span>
+        </div>
+      </div>
+
+      <div class="summary">
+        <h2>選んでいる色</h2>
+        <table><tbody id="summary"></tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 場所ごとの候補。最初の1つが「いまの色」
+    const places = [
+      { key: "bg", title: "画面の地", note: "（象牙色に決定）", initial: "#f8f4e6", choices: [
+        ["いまのベージュ", "#fbf5ea"], ["生成り色", "#fbfaf5"], ["象牙色", "#f8f4e6"], ["鳥の子色", "#fff1cf"] ] },
+      { key: "accent", title: "タイトル・ボタン", note: "", choices: [
+        ["いまのオレンジ", "#ef7d3c"], ["柿色", "#ed6d3d"], ["朱色", "#eb6101"], ["東雲色", "#f19072"] ] },
+      { key: "c1", title: "黄 → 主食の列", note: "（うすい色から濃い色へ）", choices: [
+        ["いまの黄", "#fff1bf"], ["鳥の子色", "#fff1cf"], ["練色", "#ede4cd"], ["蒸栗色", "#ebe1a9"],
+        ["女郎花", "#f2f2b0"], ["淡黄", "#f8e58c"], ["刈安色", "#f5e56b"], ["菜の花色", "#ffec47"],
+        ["卵色", "#fcd575"], ["承和色", "#f8b862"], ["山吹色", "#f8b500"] ] },
+      { key: "c2", title: "赤 → 主菜の列", note: "（うすい色から濃い色へ）", choices: [
+        ["いまの赤", "#ffd6d3"], ["桜色", "#fef4f4"], ["薄桜", "#fdeff2"], ["灰桜", "#e8d3d1"],
+        ["鴇色", "#f4b3c2"], ["撫子色", "#eebbcb"], ["珊瑚色", "#f5b1aa"], ["うすい珊瑚色（珊瑚色を白によせた色）", "#f7c1bb"], ["紅梅色", "#f2a0a1"],
+        ["桃色", "#f09199"], ["薄紅", "#f0908d"] ] },
+      { key: "c3", title: "緑 → 副菜の列", note: "（うすい色から濃い色へ）", choices: [
+        ["いまの緑", "#d9f0d3"], ["白緑", "#d6e9ca"], ["柳鼠", "#c8d5bb"], ["裏葉柳", "#c1d8ac"], ["柳色", "#a8c97f"], ["若苗色", "#c7dc68"],
+        ["抹茶色", "#c5c56a"], ["萌黄", "#aacf53"], ["若草色", "#c3d825"], ["青磁色", "#7ebea5"],
+        ["若竹色", "#68be8d"], ["薄緑", "#69b076"] ] },
+      { key: "c4", title: "青 → 汁物の列", note: "（うすい色から濃い色へ）", choices: [
+        ["いまの水色", "#d4ebf7"], ["白藍", "#c1e4e9"], ["水色", "#bce2e8"], ["秘色色", "#abced8"], ["うすい秘色色（秘色色を白によせた色）", "#bcd8e0"],
+        ["瓶覗", "#a2d7dd"], ["空色", "#a0d8ef"], ["白群", "#83ccd2"], ["勿忘草色", "#89c3eb"],
+        ["浅葱色", "#00a3af"], ["水浅葱", "#80aba9"], ["湊鼠", "#80989b"] ] },
+      { key: "c5", title: "紫 → 足した列", note: "（見本ではデザートの列）", choices: [
+        ["いまのむらさき", "#e8dcf5"], ["藤色", "#bbbcde"], ["藤鼠", "#a6a5c4"], ["紅藤色", "#cca6bf"],
+        ["薄色", "#a89dac"], ["藤紫", "#a59aca"], ["若紫", "#bc64a4"], ["桔梗色", "#5654a2"],
+        ["菫色", "#7058a3"], ["暁鼠", "#d3cfd9"], ["うすい藤色（藤色を白によせた色）", "#cfd0e8"], ["半色", "#a69abd"], ["鳩羽鼠", "#9e8b8e"] ] },
+      { key: "c6", title: "ベージュ → 色を選ばなかった列", note: "（見本ではお菓子の列。焼き菓子を思わせる色も入れた）", choices: [
+        ["いまのベージュ", "#efe7da"], ["練色", "#ede4cd"], ["砂色", "#dcd3b2"], ["白鼠", "#dcdddd"],
+        ["鳥の子色（カスタード）", "#fff1cf"], ["肌色（クッキー生地）", "#fce2c4"], ["香色（焼き色）", "#efcd9a"],
+        ["亜麻色", "#d6c6af"], ["白茶（パウンドケーキ）", "#ddbb99"], ["白橡", "#cbb994"], ["小麦色（こんがり）", "#e49e61"] ] },
+      { key: "wa", title: "ラベル「和風」の色", note: "（文字の色。地はそのうすい色）", choices: [
+        ["いまの緑", "#2f6b2a"], ["抹茶色", "#c5c56a"], ["鶯色", "#928c36"] ] },
+      { key: "yo", title: "ラベル「洋風」の色", note: "", choices: [
+        ["いまのオレンジ", "#9a4a00"], ["蜜柑色", "#f08300"], ["煉瓦色", "#b55233"] ] },
+      { key: "chu", title: "ラベル「中華」の色", note: "", choices: [
+        ["いまの赤", "#a52a1f"], ["紅色", "#d7003a"], ["臙脂色", "#b94047"], ["弁柄色", "#8f2e14"] ] },
+    ];
+    const selected = {};
+    const containers = {};   // 場所ごとの、色のボタンが入っている箱
+
+    // おすすめの組み合わせ（しっとり落ち着いた和モダン）
+    const wamodern = { accent: "#ed6d3d", c1: "#ebe1a9", c2: "#f5b1aa", c3: "#c1d8ac",
+      c4: "#abced8", c5: "#bbbcde", wa: "#928c36", yo: "#9a4a00", chu: "#a52a1f" };
+    const presets = [
+      ["いま気に入っている組み合わせ", { bg: "#f8f4e6", accent: "#ed6d3d", c1: "#ebe1a9", c2: "#f5b1aa", c3: "#c1d8ac",
+        c4: "#bcd8e0", c5: "#cfd0e8", c6: "#dcdddd", wa: "#928c36", yo: "#b55233", chu: "#b94047" }],
+      ["しっとり和モダン（地：生成り色）", { bg: "#fbfaf5", ...wamodern }],
+      ["しっとり和モダン（地：象牙色）", { bg: "#f8f4e6", ...wamodern }],
+      ["いまの色にもどす", Object.fromEntries(places.map((p) => [p.key, p.choices[0][1]]))],
+    ];
+
+    // ラベルは、文字の色と、そのうすい色の地にする
+    function applyLabels() {
+      const map = { wa: ".label-wa", yo: ".label-yo", chu: ".label-chu" };
+      for (const [key, selector] of Object.entries(map)) {
+        if (!selected[key]) continue;
+        for (const el of document.querySelectorAll(selector)) {
+          el.style.color = `color-mix(in srgb, ${selected[key]} 75%, black)`;
+          el.style.background = `color-mix(in srgb, ${selected[key]} 20%, white)`;
+        }
+      }
+    }
+
+    function renderSummary() {
+      const body = document.getElementById("summary");
+      body.replaceChildren();
+      for (const place of places) {
+        if (!selected[place.key]) continue;   // まだ表示していない場所は、とばす
+        const [name, code] = place.choices.find((c) => c[1] === selected[place.key]);
+        const tr = document.createElement("tr");
+        const a = document.createElement("td");
+        a.textContent = place.title;
+        const b = document.createElement("td");
+        const dot = document.createElement("span");
+        dot.className = "dot";
+        dot.style.background = code;
+        b.append(dot, name);
+        const c = document.createElement("td");
+        c.textContent = code;
+        tr.append(a, b, c);
+        body.append(tr);
+      }
+    }
+
+    function choose(place, code, container) {
+      selected[place.key] = code;
+      document.documentElement.style.setProperty(`--${place.key}`, code);
+      for (const b of container.querySelectorAll(".choice")) b.classList.toggle("selected", b.dataset.code === code);
+      applyLabels();
+      renderSummary();
+    }
+
+    const root = document.getElementById("places");
+    for (const place of places) {
+      const box = document.createElement("section");
+      box.className = "place";
+      const h = document.createElement("h2");
+      h.textContent = place.title + " ";
+      const small = document.createElement("small");
+      small.textContent = place.note;
+      h.append(small);
+      const choices = document.createElement("div");
+      choices.className = "choices";
+      place.choices.forEach(([name, code], i) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "choice";
+        button.dataset.code = code;
+        const sw = document.createElement("span");
+        sw.className = "swatch";
+        sw.style.background = code;
+        const n = document.createElement("span");
+        n.className = "name";
+        n.textContent = name;
+        const c = document.createElement("span");
+        c.className = "code";
+        c.textContent = code;
+        button.append(sw, n, c);
+        if (i === 0) {
+          const now = document.createElement("span");
+          now.className = "now";
+          now.textContent = "いま";
+          button.append(now);
+        }
+        button.addEventListener("click", () => choose(place, code, choices));
+        choices.append(button);
+      });
+      box.append(h, choices);
+      root.append(box);
+      containers[place.key] = choices;
+      choose(place, place.initial ?? place.choices[0][1], choices);
+    }
+
+    const presetBox = document.getElementById("presets");
+    for (const [title, colors] of presets) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "preset";
+      button.textContent = title;
+      button.addEventListener("click", () => {
+        for (const place of places) {
+          if (colors[place.key]) choose(place, colors[place.key], containers[place.key]);
+        }
+      });
+      presetBox.append(button);
+    }
+  </script>
+</body>
+</html>

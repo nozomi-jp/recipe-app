@@ -5,14 +5,16 @@
 let nextId = 100;
 // 列の色（列ごとに持つ。列を消したり並べかえたりしても変わらない）
 const listColors = [
-  { key: "yellow", name: "黄", value: "#fff1bf" },
-  { key: "red", name: "赤", value: "#ffd6d3" },
-  { key: "green", name: "緑", value: "#d9f0d3" },
-  { key: "blue", name: "水色", value: "#d4ebf7" },
-  { key: "purple", name: "むらさき", value: "#e8dcf5" },
-  { key: "beige", name: "ベージュ", value: "#efe7da" },
+  { key: "yellow", name: "蒸栗色", value: "#ebe1a9" },
+  { key: "red", name: "珊瑚色", value: "#f5b1aa" },
+  { key: "green", name: "裏葉柳", value: "#c1d8ac" },
+  { key: "blue", name: "うすい秘色色", value: "#bcd8e0" },
+  { key: "purple", name: "うすい藤色", value: "#cfd0e8" },
+  { key: "linen", name: "亜麻色", value: "#d6c6af" },
+  { key: "silver", name: "白鼠（色を選ばなかったとき）", value: "#dcdddd" },
 ];
-const colorValue = (key) => (listColors.find((c) => c.key === key) ?? listColors[5]).value;
+const DEFAULT_LIST_COLOR = "silver";   // 色を選ばなかったときは白鼠
+const colorValue = (key) => (listColors.find((c) => c.key === key) ?? listColors.find((c) => c.key === DEFAULT_LIST_COLOR)).value;
 
 const lists = [
   { id: 1, title: "主食", color: "yellow" },
@@ -209,7 +211,7 @@ function renderAddList() {
     input.maxLength = 20;
     input.placeholder = "リストの名前（例：デザート）";
     // 色をえらぶ丸
-    let color = "beige";
+    let color = DEFAULT_LIST_COLOR;
     const swatches = document.createElement("div");
     swatches.className = "swatches";
     for (const c of listColors) {
