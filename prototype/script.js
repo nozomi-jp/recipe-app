@@ -5,11 +5,11 @@
 let nextId = 100;
 // 列の色（列ごとに持つ。列を消したり並べかえたりしても変わらない）
 const listColors = [
-  { key: "yellow", name: "黄", value: "#fff1bf" },
-  { key: "red", name: "赤", value: "#ffd6d3" },
-  { key: "green", name: "緑", value: "#d9f0d3" },
-  { key: "blue", name: "水色", value: "#d4ebf7" },
-  { key: "purple", name: "むらさき", value: "#e8dcf5" },
+  { key: "yellow", name: "蒸栗色", value: "#ebe1a9" },
+  { key: "red", name: "珊瑚色", value: "#f5b1aa" },
+  { key: "green", name: "裏葉柳", value: "#c1d8ac" },
+  { key: "blue", name: "うすい秘色色", value: "#bcd8e0" },
+  { key: "purple", name: "うすい藤色", value: "#cfd0e8" },
   { key: "beige", name: "ベージュ", value: "#efe7da" },
 ];
 const colorValue = (key) => (listColors.find((c) => c.key === key) ?? listColors[5]).value;
