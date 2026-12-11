@@ -277,8 +277,6 @@
 
 ## 10. 技術
 
-| 項目 | 使うもの | 理由 |
-| --- | --- | --- |
 先生の指示：技術は task-app（React・Vite・Tailwind・Java・Spring Boot・Gradle・PostgreSQL）とすべて変える。ただし TypeScript は同じでよい。デプロイは task-app と同じく、AWS の EC2 と RDS だけでできる範囲にする。
 
 | 項目 | 使うもの | task-app では | 理由 |
