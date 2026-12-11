@@ -1,0 +1,26 @@
+# 開発中に使う道具を Docker で動かすための設定
+# 使い方：docker compose up -d db
+
+services:
+  # データベース（MySQL）
+  db:
+    image: mysql:8.4.13
+    environment:
+      # パスワードなどは .env から読む（.env は Git に入れない）
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      TZ: Asia/Tokyo
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+    ports:
+      # 自分のパソコンからだけ入れるようにする
+      - "127.0.0.1:3306:3306"
+    volumes:
+      # データを Docker の保存場所に残す（止めても消えない）
+      - db-data:/var/lib/mysql
+
+volumes:
+  db-data:
