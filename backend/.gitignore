@@ -1,0 +1,14 @@
+# 秘密の鍵（Git に入れない）
+/config/master.key
+
+# ログと一時ファイル
+/log/*
+/tmp/*
+!/log/.keep
+!/tmp/.keep
+/tmp/pids/*
+!/tmp/pids/.keep
+
+# 開発中にできるファイル
+/storage/*
+/.bundle
