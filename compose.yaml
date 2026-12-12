@@ -1,5 +1,5 @@
 # 開発中に使う道具を Docker で動かすための設定
-# 使い方：docker compose up -d db
+# 使い方：docker compose up -d
 
 services:
   # データベース（MySQL）
@@ -21,6 +21,38 @@ services:
     volumes:
       # データを Docker の保存場所に残す（止めても消えない）
       - db-data:/var/lib/mysql
+      # 最初に作るときだけ動く準備（テスト用のデータベースを作る）
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # MySQL が使えるようになったかを確かめる
+      test: ["CMD-SHELL", "mysqladmin ping -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # 裏側（Ruby on Rails）
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    environment:
+      DB_HOST: db
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      TZ: Asia/Tokyo
+    ports:
+      # 自分のパソコンからだけ開けるようにする（画面の Next.js が 3000 を使うので、3001 にする）
+      - "127.0.0.1:3001:3000"
+    volumes:
+      # 手元で書きかえたファイルが、すぐ Docker の中にも届くようにする
+      - ./backend:/app
+      # 入れた道具（gem）は Docker の中にしまっておく
+      - bundle:/usr/local/bundle
+    depends_on:
+      db:
+        condition: service_healthy
 
 volumes:
   db-data:
+  bundle:

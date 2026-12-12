@@ -1,0 +1,18 @@
+# 開発中に Rails を動かすための Docker の設定
+FROM ruby:4.0.10-slim
+
+# Rails と MySQL をつなぐのに必要な道具を入れる
+RUN apt-get update -qq && \
+    apt-get install -y --no-install-recommends build-essential default-libmysqlclient-dev git pkg-config libyaml-dev && \
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# 使う道具（gem）を入れる
+COPY Gemfile Gemfile.lock ./
+RUN bundle install
+
+COPY . .
+
+EXPOSE 3000
+CMD ["bash", "-c", "rm -f tmp/pids/server.pid && bin/rails server -b 0.0.0.0 -p 3000"]
