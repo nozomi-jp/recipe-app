@@ -1,2 +1,7 @@
 # シェルスクリプトは改行を LF に固定する（CRLF だと bash で動かない）
 *.sh text eol=lf
+
+# Docker（Linux）の中で動かすファイルは、改行を LF にする（CRLF だと動かないことがある）
+backend/** text=auto eol=lf
+db/** text=auto eol=lf
+compose.yaml text eol=lf
