@@ -166,13 +166,21 @@ Docker Desktop は、パソコンにサインインすると自動で起動す�
    localhost:3000
    ```
 
-3. 画面に、次の3行が表示されたらOK。画面・裏側・データベースの3つがつながっている。
+3. 【レシピ帳】の見出しの下に、次の4つのリストが色つきで横に並んだらOK。
+
+   【主食】【主菜】【副菜】【汁物】
+
+4. 赤い字で【リストを読みこめませんでした】と表示されたときは、3つがつながっているかを確かめる。アドレス欄に次のように入力して、Enter を押す。
+
+   ```text
+   localhost:3000/status
+   ```
+
+   次の3行が表示されたら、3つともつながっている。「つながりません」と出たものがあれば、下の「困ったとき」を見る。
 
    【画面（Next.js）：OK】  
    【裏側（Rails）：OK】  
    【データベース（MySQL）：OK（版 8.4.13）】
-
-   「つながりません」と出たときは、下の「困ったとき」を見る。
 
 ## 止め方
 
@@ -218,8 +226,8 @@ Docker Desktop は、パソコンにサインインすると自動で起動す�
 | こんなとき | 見るところ・すること |
 | --- | --- |
 | `port is already allocated` と出る | その番号を、ほかのものが使っている。上の「番号の一覧」と、ほかに起動しているアプリを確かめる |
-| 画面に「裏側（Rails）：つながりません」と出る | `docker compose ps` で、`recipe-app-api-1` が `running` になっているか確かめる。止まっていたら `docker compose up -d` |
-| 画面に「データベース（MySQL）：つながりません」と出る | `docker compose ps` で、`recipe-app-db-1` が `running` になっているか確かめる |
+| /status に「裏側（Rails）：つながりません」と出る | `docker compose ps` で、`recipe-app-api-1` が `running` になっているか確かめる。止まっていたら `docker compose up -d` |
+| /status に「データベース（MySQL）：つながりません」と出る | `docker compose ps` で、`recipe-app-db-1` が `running` になっているか確かめる |
 | Rails のエラーの中身を見たい | `docker compose logs api`（記録帳＝ログが出る） |
 | `docker` のコマンドが動かない | Docker Desktop が起動しているか確かめる |
 | npm で「このシステムではスクリプトの実行が無効になっているため…」と出る | 「はじめての準備」の 6.（`Set-ExecutionPolicy`）をする |
