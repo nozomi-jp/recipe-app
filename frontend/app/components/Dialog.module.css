@@ -89,6 +89,27 @@
   min-width: 0;
 }
 
+/* ジャンルの丸いボタン（和風・洋風・中華・なし） */
+.genreChoices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.genreChoices label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.genreChoices input {
+  margin: 0;
+  padding: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
 .fieldRow {
   display: flex;
   gap: 24px;
@@ -147,6 +168,7 @@
 /* 見る画面 */
 .meta {
   display: flex;
+  align-items: center;
   gap: 12px;
   margin-bottom: 8px;
   color: var(--sub-text);

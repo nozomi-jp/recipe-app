@@ -3,14 +3,22 @@
 import { useEffect, useRef, useState } from "react";
 import { createRecipe, updateRecipe, ValidationError, type Recipe } from "../lib/api";
 import { toHalfWidthAmount, UNIT_CHOICES } from "../lib/amount";
+import { GENRES, isGenre, type GenreOrNone } from "../lib/genres";
 import styles from "./Dialog.module.css";
 
 const MAX_INGREDIENTS = 50;
+
+// ジャンルの選びかた：和風・洋風・中華・なし から1つ（F-09）
+const GENRE_CHOICES: [GenreOrNone, string][] = [
+  ...(Object.entries(GENRES) as [GenreOrNone, string][]),
+  ["", "なし"],
+];
 
 type Row = { key: number; name: string; amount: string; unit: string };
 
 type Form = {
   name: string;
+  genre: GenreOrNone;
   servings: string;
   cookingMinutes: string;
   ingredients: Row[];
@@ -35,6 +43,7 @@ const emptyRow = (): Row => ({ key: nextKey++, name: "", amount: "", unit: "" })
 function emptyForm(): Form {
   return {
     name: "",
+    genre: "",
     servings: "",
     cookingMinutes: "",
     ingredients: [emptyRow(), emptyRow(), emptyRow()],
@@ -53,6 +62,7 @@ function formFrom(recipe: Recipe): Form {
   }));
   return {
     name: recipe.name,
+    genre: isGenre(recipe.genre) ? recipe.genre : "",
     servings: recipe.servings?.toString() ?? "",
     cookingMinutes: recipe.cooking_minutes?.toString() ?? "",
     ingredients: rows.length > 0 ? rows : [emptyRow()],
@@ -137,6 +147,7 @@ export default function EditDialog({ mode, onClose, onSaved }: Props) {
       const input = {
         list_id: mode.kind === "edit" ? mode.recipe.list_id : mode.listId,
         name,
+        genre: form.genre,
         servings: servings ?? null,
         cooking_minutes: cookingMinutes ?? null,
         steps: form.steps,
@@ -191,6 +202,24 @@ export default function EditDialog({ mode, onClose, onSaved }: Props) {
           />
           {fieldErrors.name && <span className={styles.error}>{fieldErrors.name}</span>}
         </label>
+
+        <div className={styles.field} role="radiogroup" aria-label="ジャンル">
+          <span className={styles.label}>ジャンル</span>
+          <div className={styles.genreChoices}>
+            {GENRE_CHOICES.map(([value, text]) => (
+              <label key={value || "none"}>
+                <input
+                  type="radio"
+                  name="genre"
+                  value={value}
+                  checked={form.genre === value}
+                  onChange={() => update({ genre: value })}
+                />
+                {text}
+              </label>
+            ))}
+          </div>
+        </div>
 
         <div className={styles.fieldRow}>
           <label className={styles.field}>

@@ -13,6 +13,7 @@ ja:
       recipe:
         list: リスト
         name: 料理名
+        genre: ジャンル
         servings: 何人分
         cooking_minutes: 調理時間
         steps: 作り方
