@@ -3,6 +3,8 @@
   --background: #f8f4e6; /* 象牙色 */
   --foreground: #3b3228;
   --accent: #ed6d3d; /* 柿色 */
+  --sub-text: #7a6d5f;
+  --border: #ddd2c2;
 }
 
 * {
