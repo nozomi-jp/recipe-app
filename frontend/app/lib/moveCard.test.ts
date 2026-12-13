@@ -4,7 +4,7 @@ import type { List, RecipeSummary } from "./api";
 import { findCard, moveCard, realIndex } from "./moveCard";
 
 const card = (id: number): RecipeSummary => ({
-  id, name: `レシピ${id}`, genre: "", servings: null, cooking_minutes: null, position: 0, ingredients: [],
+  id, name: `レシピ${id}`, genre: "", emoji: "", servings: null, cooking_minutes: null, position: 0, ingredients: [],
 });
 const board = (): List[] => [
   { id: 1, name: "主食", color: "yellow", position: 0, recipes: [card(11), card(12), card(13)] },

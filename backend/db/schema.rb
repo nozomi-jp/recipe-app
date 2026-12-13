@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_140000) do
   create_table "ingredients", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "recipe_id", null: false
     t.string "name", limit: 30, null: false
@@ -43,12 +43,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_120000) do
     t.integer "cooking_minutes"
     t.text "steps"
     t.text "memo"
+    t.string "link", limit: 2000, default: "", null: false
+    t.string "emoji", limit: 8, default: "", null: false
     t.integer "position", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["list_id", "position"], name: "index_recipes_on_list_id_and_position"
     t.index ["list_id"], name: "index_recipes_on_list_id"
     t.check_constraint "(`cooking_minutes` is null) or (`cooking_minutes` between 1 and 999)", name: "recipes_cooking_minutes_range"
+    t.check_constraint "(`link` = _utf8mb4'') or (`link` like _utf8mb4'http://%') or (`link` like _utf8mb4'https://%')", name: "recipes_link_http"
     t.check_constraint "(`memo` is null) or (char_length(`memo`) <= 1000)", name: "recipes_memo_length"
     t.check_constraint "(`servings` is null) or (`servings` between 1 and 99)", name: "recipes_servings_range"
     t.check_constraint "(`steps` is null) or (char_length(`steps`) <= 4000)", name: "recipes_steps_length"
