@@ -281,3 +281,16 @@
 .danger {
   color: #a52a1f;
 }
+
+/* 確かめる画面は、小さめにする */
+.confirm {
+  width: 420px;
+}
+
+/* 消すボタン：赤くぬる */
+.dangerFilled {
+  border-color: #a52a1f;
+  background: #a52a1f;
+  color: #ffffff;
+  font-weight: bold;
+}

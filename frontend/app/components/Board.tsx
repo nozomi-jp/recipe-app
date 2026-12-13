@@ -2,11 +2,24 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DragDropContext, Draggable, Droppable, type DropResult } from "@hello-pangea/dnd";
-import { fetchLists, moveRecipe, type List, type Recipe } from "../lib/api";
+import {
+  createList,
+  deleteList,
+  fetchLists,
+  moveRecipe,
+  updateList,
+  ValidationError,
+  type List,
+  type ListInput,
+  type Recipe,
+} from "../lib/api";
 import { listColorValue } from "../lib/listColors";
 import { findCard, moveCard, type CardPlace } from "../lib/moveCard";
+import AddList from "./AddList";
+import ConfirmDialog from "./ConfirmDialog";
 import EditDialog from "./EditDialog";
 import GenreLabel from "./GenreLabel";
+import ListHeader from "./ListHeader";
 import ViewDialog from "./ViewDialog";
 import styles from "./Board.module.css";
 
@@ -22,8 +35,11 @@ type Opened =
   | { kind: "add"; listId: number }
   | { kind: "edit"; recipe: Recipe };
 
-// 元に戻すための記録：どのカードが、動かす前にどこにいたか（F-16）
-type Undo = { recipeId: number; from: CardPlace };
+// 元に戻すための記録（F-16）
+// move：どのカードが、動かす前にどこにいたか／ list：リストの、変える前の名前と色
+type Undo =
+  | { kind: "move"; recipeId: number; from: CardPlace }
+  | { kind: "list"; listId: number; before: ListInput };
 const MAX_UNDO = 10;
 
 // 文字を入力しているところでは、Ctrl＋Z をふつうの文字の取り消しにする
@@ -38,6 +54,8 @@ function isTyping(target: EventTarget | null): boolean {
 export default function Board() {
   const [state, setState] = useState<State>({ kind: "loading" });
   const [opened, setOpened] = useState<Opened>({ kind: "none" });
+  // 削除を確かめているリスト（F-04）
+  const [deleting, setDeleting] = useState<List | null>(null);
   // 画面の下に少しのあいだ出すお知らせ
   const [toast, setToast] = useState<{ text: string; error: boolean } | null>(null);
   // 元に戻す記録。画面を開き直すと消える
@@ -81,19 +99,87 @@ export default function Board() {
     [reload],
   );
 
-  // Ctrl＋Z：1つ前のカードの移動を元に戻す（F-16）
+  // リストの名前・色を変える（F-03）：先に画面を変えて、裏側に保存する
+  const changeList = useCallback(
+    (listId: number, changes: Partial<ListInput>, message?: string) => {
+      setState((s) =>
+        s.kind === "ok"
+          ? { kind: "ok", lists: s.lists.map((l) => (l.id === listId ? { ...l, ...changes } : l)) }
+          : s,
+      );
+      saving.current = saving.current
+        .then(() => updateList(listId, changes))
+        .then(() => {
+          if (message) setToast({ text: message, error: false });
+        })
+        .catch((error: unknown) => {
+          undoStack.current = [];
+          const text =
+            error instanceof ValidationError
+              ? error.reasons.join("。")
+              : "リストを変更できませんでした。裏側（Rails）が起動しているか確かめてください。";
+          setToast({ text, error: true });
+          return reload();
+        });
+    },
+    [reload],
+  );
+
+  // Ctrl＋Z：1つ前の操作（カードの移動・リストの名前と色の変更）を元に戻す（F-16）
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== "z") return;
       // 文字の入力中や、画面（ダイアログ）を開いているときは、ボードを変えない
-      if (isTyping(e.target) || opened.kind !== "none") return;
+      if (isTyping(e.target) || opened.kind !== "none" || deleting) return;
       e.preventDefault();
       const last = undoStack.current.pop();
-      if (last) move(last.recipeId, last.from, "元に戻しました");
+      if (!last) return;
+      if (last.kind === "move") move(last.recipeId, last.from, "元に戻しました");
+      else changeList(last.listId, last.before, "元に戻しました");
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [opened, move]);
+  }, [opened, deleting, move, changeList]);
+
+  function remember(entry: Undo) {
+    undoStack.current = [...undoStack.current, entry].slice(-MAX_UNDO);
+  }
+
+  // リストの名前・色を変えて、元に戻せるように記録する
+  function handleListChange(list: List, changes: Partial<ListInput>) {
+    remember({ kind: "list", listId: list.id, before: { name: list.name, color: list.color } });
+    changeList(list.id, changes);
+  }
+
+  // リストを足す（F-02）。元に戻す記録には入れない
+  function handleAddList(name: string, color: string) {
+    saving.current = saving.current
+      .then(() => createList({ name, color }))
+      .then(() => reload())
+      .catch((error: unknown) => {
+        const text =
+          error instanceof ValidationError
+            ? error.reasons.join("。")
+            : "リストを追加できませんでした。裏側（Rails）が起動しているか確かめてください。";
+        setToast({ text, error: true });
+      });
+  }
+
+  // リストを消す（F-04）。消したリストと、その中のカードについての記録は、もう戻せないので消す
+  function handleDeleteList(list: List) {
+    setDeleting(null);
+    const recipeIds = new Set(list.recipes.map((r) => r.id));
+    undoStack.current = undoStack.current.filter((u) =>
+      u.kind === "list" ? u.listId !== list.id : u.from.listId !== list.id && !recipeIds.has(u.recipeId),
+    );
+    saving.current = saving.current
+      .then(() => deleteList(list.id))
+      .then(() => reload())
+      .catch(() => {
+        setToast({ text: "リストを削除できませんでした。裏側（Rails）が起動しているか確かめてください。", error: true });
+        return reload();
+      });
+  }
 
   // ドラッグを終えたとき（F-08）
   function handleDragEnd(result: DropResult) {
@@ -103,7 +189,7 @@ export default function Board() {
     const recipeId = Number(draggableId);
     const from = findCard(state.lists, recipeId);
     if (!from) return;
-    undoStack.current = [...undoStack.current, { recipeId, from }].slice(-MAX_UNDO);
+    remember({ kind: "move", recipeId, from });
     move(recipeId, { listId: Number(destination.droppableId), index: destination.index });
   }
 
@@ -135,10 +221,12 @@ export default function Board() {
               className={styles.list}
               style={{ background: listColorValue(list.color) }}
             >
-              <h2 className={styles.listTitle}>
-                {list.name}
-                <span className={styles.count}>{list.recipes.length}</span>
-              </h2>
+              <ListHeader
+                list={list}
+                onRename={(name) => handleListChange(list, { name })}
+                onRecolor={(color) => handleListChange(list, { color })}
+                onDelete={() => setDeleting(list)}
+              />
               <Droppable droppableId={String(list.id)}>
                 {(drop, dropState) => (
                   <div
@@ -185,8 +273,24 @@ export default function Board() {
               </button>
             </section>
           ))}
+          <AddList onAdd={handleAddList} />
         </main>
       </DragDropContext>
+
+      {deleting && (
+        <ConfirmDialog
+          title={`リスト「${deleting.name}」を削除`}
+          message={
+            deleting.recipes.length > 0
+              ? `レシピが${deleting.recipes.length}件入っています。すべて消しますか？`
+              : `リスト「${deleting.name}」を削除しますか？`
+          }
+          confirmLabel="消す"
+          cancelLabel="消さない"
+          onConfirm={() => handleDeleteList(deleting)}
+          onCancel={() => setDeleting(null)}
+        />
+      )}
 
       {toast && (
         <div className={`${styles.toast} ${toast.error ? styles.toastError : ""}`} role="status">

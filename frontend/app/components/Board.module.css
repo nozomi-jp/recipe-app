@@ -14,10 +14,150 @@
   border-radius: 10px;
 }
 
+/* リストのいちばん上：名前・🎨・✕ */
+.listHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 32px;
+  margin-bottom: 8px;
+}
+
 .listTitle {
-  margin: 0 0 8px;
-  padding: 2px 4px;
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  margin: 0;
   font-size: 16px;
+}
+
+/* クリックすると名前を書き換えられる */
+.listName {
+  min-width: 0;
+  padding: 2px 4px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: bold;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: text;
+}
+
+.listName:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.listNameInput {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 16px;
+}
+
+.listTools {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+}
+
+.iconButton {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--sub-text);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.iconButton:hover {
+  background: rgba(255, 255, 255, 0.55);
+  color: #a52a1f;
+}
+
+/* 🎨 と色の一覧（F-03） */
+.paletteWrap {
+  position: relative;
+}
+
+.paletteButton {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.55);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.paletteButton:hover {
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.palettePop {
+  position: absolute;
+  top: 32px;
+  right: 0;
+  z-index: 10;
+  width: 240px;
+  padding: 10px;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+
+.paletteTitle {
+  margin: 0 0 6px;
+  color: var(--sub-text);
+  font-size: 12px;
+}
+
+.paletteGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+
+.paletteChoice {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.paletteChoice:hover {
+  background: #f6f2ec;
+}
+
+.paletteChoice.selected {
+  border-color: var(--foreground);
+}
+
+.paletteDot {
+  flex: 0 0 20px;
+  height: 20px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
 }
 
 .count {
@@ -134,4 +274,49 @@
 
 .toastError {
   background: #8b3035;
+}
+
+/* ボードの右端の「＋ リストを追加」（F-02） */
+.addListBox {
+  flex: 0 0 240px;
+  padding: 2px 10px 10px;
+  border-radius: 10px;
+  background: rgba(220, 221, 221, 0.5);
+}
+
+.addListInput {
+  width: 100%;
+  margin-top: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 14px;
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.colorDot {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--border);
+  cursor: pointer;
+}
+
+.colorDot.selected {
+  box-shadow: 0 0 0 2px var(--foreground);
+}
+
+.addListHint {
+  margin-top: 6px;
+  color: var(--sub-text);
+  font-size: 12px;
 }
