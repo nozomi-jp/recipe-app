@@ -35,7 +35,7 @@ export default function Home() {
   return (
     <main className={styles.main}>
       <h1 className={styles.title}>レシピ管理アプリ</h1>
-      <p>開発の準備中です。3つがつながっているかを確かめます。</p>
+      <p>レシピ帳、ただいま準備中！お楽しみに🌟</p>
 
       {status.kind === "loading" ? (
         <p className={styles.loading}>確かめています…</p>
