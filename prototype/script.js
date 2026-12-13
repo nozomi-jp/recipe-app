@@ -685,13 +685,15 @@ form.addEventListener("submit", (e) => {
     link: field.link.value.trim(),
     emoji: dialogEmoji,
   };
+  let saved = editing;
   if (editing) {
     Object.assign(editing, values);
   } else {
-    recipes.push({ id: nextId++, listId: addingToListId, ...values });
+    saved = { id: nextId++, listId: addingToListId, ...values };
+    recipes.push(saved);
   }
   render();
-  if (editing) openView(editing);   // 保存したら、見る画面に戻る
+  openView(saved);   // 保存したら、直したときも追加したときも、見る画面を開く
 });
 
 document.getElementById("delete-button").addEventListener("click", () => {
