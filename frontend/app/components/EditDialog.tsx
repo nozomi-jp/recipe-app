@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { createRecipe, ValidationError, type Recipe } from "../lib/api";
+import { createRecipe, updateRecipe, ValidationError, type Recipe } from "../lib/api";
 import { toHalfWidthAmount, UNIT_CHOICES } from "../lib/amount";
 import styles from "./Dialog.module.css";
 
@@ -22,7 +22,8 @@ type Form = {
 type FieldErrors = { name?: string; servings?: string; cookingMinutes?: string };
 
 type Props = {
-  listId: number;
+  // add：新しく追加する（どのリストに入れるか）／ edit：いまのレシピを直す
+  mode: { kind: "add"; listId: number } | { kind: "edit"; recipe: Recipe };
   onClose: () => void;
   onSaved: (recipe: Recipe) => void;
 };
@@ -39,6 +40,24 @@ function emptyForm(): Form {
     ingredients: [emptyRow(), emptyRow(), emptyRow()],
     steps: "",
     memo: "",
+  };
+}
+
+// 直すときは、いまの中身を入れておく。材料がなければ、空の行を1つ
+function formFrom(recipe: Recipe): Form {
+  const rows = recipe.ingredients.map((item) => ({
+    key: nextKey++,
+    name: item.name,
+    amount: item.amount,
+    unit: item.unit,
+  }));
+  return {
+    name: recipe.name,
+    servings: recipe.servings?.toString() ?? "",
+    cookingMinutes: recipe.cooking_minutes?.toString() ?? "",
+    ingredients: rows.length > 0 ? rows : [emptyRow()],
+    steps: recipe.steps ?? "",
+    memo: recipe.memo ?? "",
   };
 }
 
@@ -60,9 +79,9 @@ function parseCount(text: string, max: number): number | null | undefined {
 }
 
 // 編集画面：レシピを書く。まわりをクリックしても閉じない（7.4）
-export default function EditDialog({ listId, onClose, onSaved }: Props) {
+export default function EditDialog({ mode, onClose, onSaved }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const [form, setForm] = useState<Form>(emptyForm);
+  const [form, setForm] = useState<Form>(() => (mode.kind === "edit" ? formFrom(mode.recipe) : emptyForm()));
   const [initial] = useState(() => snapshot(form));
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   // 裏側から返ってきた理由や、つながらないときのメッセージ（保存ボタンの上に出す）
@@ -115,8 +134,8 @@ export default function EditDialog({ listId, onClose, onSaved }: Props) {
     setSaving(true);
     setErrors([]);
     try {
-      const saved = await createRecipe({
-        list_id: listId,
+      const input = {
+        list_id: mode.kind === "edit" ? mode.recipe.list_id : mode.listId,
         name,
         servings: servings ?? null,
         cooking_minutes: cookingMinutes ?? null,
@@ -126,7 +145,8 @@ export default function EditDialog({ listId, onClose, onSaved }: Props) {
         ingredients: form.ingredients
           .filter((row) => row.name.trim() !== "")
           .map(({ name, amount, unit }) => ({ name: name.trim(), amount: amount.trim(), unit: unit.trim() })),
-      });
+      };
+      const saved = mode.kind === "edit" ? await updateRecipe(mode.recipe.id, input) : await createRecipe(input);
       onSaved(saved);
     } catch (err) {
       // 失敗しても、入力中の内容は消さない（NFR-15）
@@ -150,7 +170,7 @@ export default function EditDialog({ listId, onClose, onSaved }: Props) {
       }}
     >
       <form onSubmit={handleSubmit} noValidate>
-        <h2 className={styles.title}>レシピを追加</h2>
+        <h2 className={styles.title}>{mode.kind === "edit" ? "レシピを編集" : "レシピを追加"}</h2>
 
         <label className={styles.field}>
           <span className={styles.label}>

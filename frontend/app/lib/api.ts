@@ -76,8 +76,25 @@ export async function fetchRecipe(id: number): Promise<Recipe> {
 
 // レシピを追加する。決まりに合わないときは ValidationError を投げる
 export async function createRecipe(input: RecipeInput): Promise<Recipe> {
-  const res = await fetch("/api/recipes", {
-    method: "POST",
+  return sendRecipe("/api/recipes", "POST", input);
+}
+
+// レシピを直す。材料は、送った行で入れかわる
+export async function updateRecipe(id: number, input: RecipeInput): Promise<Recipe> {
+  return sendRecipe(`/api/recipes/${id}`, "PATCH", input);
+}
+
+// レシピを消す（材料もいっしょに消える）
+export async function deleteRecipe(id: number): Promise<void> {
+  const res = await fetch(`/api/recipes/${id}`, { method: "DELETE" });
+  if (!res.ok) {
+    throw new Error(`削除できませんでした（${res.status}）`);
+  }
+}
+
+async function sendRecipe(url: string, method: string, input: RecipeInput): Promise<Recipe> {
+  const res = await fetch(url, {
+    method,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ recipe: input }),
   });
