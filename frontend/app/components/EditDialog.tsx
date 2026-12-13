@@ -18,6 +18,9 @@ type Form = {
   memo: string;
 };
 
+// 欄ごとのまちがいの理由
+type FieldErrors = { name?: string; servings?: string; cookingMinutes?: string };
+
 type Props = {
   listId: number;
   onClose: () => void;
@@ -61,7 +64,12 @@ export default function EditDialog({ listId, onClose, onSaved }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [form, setForm] = useState<Form>(emptyForm);
   const [initial] = useState(() => snapshot(form));
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  // 裏側から返ってきた理由や、つながらないときのメッセージ（保存ボタンの上に出す）
   const [errors, setErrors] = useState<string[]>([]);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const servingsRef = useRef<HTMLInputElement>(null);
+  const cookingMinutesRef = useRef<HTMLInputElement>(null);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -87,15 +95,20 @@ export default function EditDialog({ listId, onClose, onSaved }: Props) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const reasons: string[] = [];
+    const found: FieldErrors = {};
     const name = form.name.trim();
     const servings = parseCount(form.servings, 99);
     const cookingMinutes = parseCount(form.cookingMinutes, 999);
-    if (!name) reasons.push("料理名を入れてください");
-    if (servings === undefined) reasons.push("何人分は1〜99の数で入れてください");
-    if (cookingMinutes === undefined) reasons.push("調理時間は1〜999の数で入れてください");
-    if (reasons.length > 0) {
-      setErrors(reasons);
+    if (!name) found.name = "料理名を入れてください";
+    if (servings === undefined) found.servings = "何人分は1〜99の数で入れてください";
+    if (cookingMinutes === undefined) found.cookingMinutes = "調理時間は1〜999の数で入れてください";
+    setFieldErrors(found);
+    if (Object.keys(found).length > 0) {
+      setErrors([]);
+      // いちばん上のまちがっている欄まで自動でスクロールして、入力できるようにする
+      const first = found.name ? nameRef : found.servings ? servingsRef : cookingMinutesRef;
+      first.current?.focus();
+      first.current?.scrollIntoView({ block: "center", behavior: "smooth" });
       return;
     }
 
@@ -139,23 +152,24 @@ export default function EditDialog({ listId, onClose, onSaved }: Props) {
       <form onSubmit={handleSubmit} noValidate>
         <h2 className={styles.title}>レシピを追加</h2>
 
-        {errors.map((reason) => (
-          <p key={reason} className={styles.error}>
-            {reason}
-          </p>
-        ))}
-
         <label className={styles.field}>
           <span className={styles.label}>
             料理名 <span className={styles.required}>必須</span>
           </span>
           <input
+            ref={nameRef}
             value={form.name}
             maxLength={50}
             placeholder="例：肉じゃが"
-            onChange={(e) => update({ name: e.target.value })}
+            className={fieldErrors.name ? styles.invalid : undefined}
+            aria-invalid={!!fieldErrors.name}
+            onChange={(e) => {
+              update({ name: e.target.value });
+              setFieldErrors((f) => ({ ...f, name: undefined }));
+            }}
             autoFocus
           />
+          {fieldErrors.name && <span className={styles.error}>{fieldErrors.name}</span>}
         </label>
 
         <div className={styles.fieldRow}>
@@ -163,27 +177,41 @@ export default function EditDialog({ listId, onClose, onSaved }: Props) {
             <span className={styles.label}>何人分</span>
             <span className={styles.withUnit}>
               <input
+                ref={servingsRef}
                 type="number"
                 min={1}
                 max={99}
                 value={form.servings}
-                onChange={(e) => update({ servings: e.target.value })}
+                className={fieldErrors.servings ? styles.invalid : undefined}
+                aria-invalid={!!fieldErrors.servings}
+                onChange={(e) => {
+                  update({ servings: e.target.value });
+                  setFieldErrors((f) => ({ ...f, servings: undefined }));
+                }}
               />
               人分
             </span>
+            {fieldErrors.servings && <span className={styles.error}>{fieldErrors.servings}</span>}
           </label>
           <label className={styles.field}>
             <span className={styles.label}>調理時間</span>
             <span className={styles.withUnit}>
               <input
+                ref={cookingMinutesRef}
                 type="number"
                 min={1}
                 max={999}
                 value={form.cookingMinutes}
-                onChange={(e) => update({ cookingMinutes: e.target.value })}
+                className={fieldErrors.cookingMinutes ? styles.invalid : undefined}
+                aria-invalid={!!fieldErrors.cookingMinutes}
+                onChange={(e) => {
+                  update({ cookingMinutes: e.target.value });
+                  setFieldErrors((f) => ({ ...f, cookingMinutes: undefined }));
+                }}
               />
               分
             </span>
+            {fieldErrors.cookingMinutes && <span className={styles.error}>{fieldErrors.cookingMinutes}</span>}
           </label>
         </div>
 
@@ -269,6 +297,16 @@ export default function EditDialog({ listId, onClose, onSaved }: Props) {
             onChange={(e) => update({ memo: e.target.value })}
           />
         </label>
+
+        {/* 保存ボタンのすぐ上にも出して、押したところで気づけるようにする */}
+        {(Object.values(fieldErrors).some(Boolean) || errors.length > 0) && (
+          <div className={styles.errorBox} role="alert">
+            {Object.values(fieldErrors).some(Boolean) && <p>入力にまちがいがあります。赤いところを直してください。</p>}
+            {errors.map((reason) => (
+              <p key={reason}>{reason}</p>
+            ))}
+          </div>
+        )}
 
         <div className={styles.buttons}>
           <span className={styles.spacer} />

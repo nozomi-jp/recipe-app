@@ -185,3 +185,25 @@
   text-align: right;
   white-space: nowrap;
 }
+
+/* まちがっている欄は、ふちを赤くする */
+.field input.invalid,
+.withUnit input.invalid {
+  border-color: #a52a1f;
+  outline: 1px solid #a52a1f;
+}
+
+/* 保存ボタンのすぐ上に出す、まちがいのお知らせ */
+.errorBox {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #f9e3e0;
+  color: #a52a1f;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.errorBox p {
+  margin: 0;
+}
