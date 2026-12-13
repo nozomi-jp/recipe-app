@@ -58,7 +58,12 @@
    ```
    docker compose exec api bin/rails db:prepare
    ```
-6. 画面の道具を入れる。
+6. PowerShell で npm を動かせるようにする（自分のユーザーだけ）。Windows の PowerShell は、はじめはスクリプトを動かさない設定なので、このままだと npm のコマンドがエラーになる。
+   ```
+   Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+   ```
+   「実行ポリシーを変更しますか？」と聞かれたら `Y` を打って Enter。`Get-ExecutionPolicy -Scope CurrentUser` で `RemoteSigned` と出れば変わっている。
+7. 画面の道具を入れる。
    ```
    cd frontend
    npm install
@@ -113,3 +118,4 @@ http://localhost:3000 に、次の3行が出れば、3つともつながって�
 | 画面に「データベース（MySQL）：つながりません」と出る | `docker compose ps` で、`recipe-app-db-1` が `running` になっているか確かめる |
 | Rails のエラーの中身を見たい | `docker compose logs api`（記録帳＝ログが出る） |
 | `docker` のコマンドが動かない | Docker Desktop が起動しているか確かめる |
+| npm で「このシステムではスクリプトの実行が無効になっているため…」と出る | 「はじめての準備」の 6.（`Set-ExecutionPolicy`）をする |
