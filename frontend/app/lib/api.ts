@@ -122,3 +122,43 @@ export async function moveRecipe(id: number, listId: number, index: number): Pro
     throw new Error(`カードを動かせませんでした（${res.status}）`);
   }
 }
+
+// リストを足す・変えるときに送る中身
+export type ListInput = { name: string; color: string };
+
+// リスト（中のレシピはふくまない）
+export type ListBasic = Omit<List, "recipes">;
+
+// リストを足す（F-02）
+export async function createList(input: ListInput): Promise<ListBasic> {
+  return sendList("/api/lists", "POST", input);
+}
+
+// リストの名前・色を変える（F-03）。変える項目だけを送ってもよい
+export async function updateList(id: number, input: Partial<ListInput>): Promise<ListBasic> {
+  return sendList(`/api/lists/${id}`, "PATCH", input);
+}
+
+// リストを消す（F-04）。中のレシピもいっしょに消える
+export async function deleteList(id: number): Promise<void> {
+  const res = await fetch(`/api/lists/${id}`, { method: "DELETE" });
+  if (!res.ok) {
+    throw new Error(`リストを削除できませんでした（${res.status}）`);
+  }
+}
+
+async function sendList(url: string, method: string, input: Partial<ListInput>): Promise<ListBasic> {
+  const res = await fetch(url, {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ list: input }),
+  });
+  if (res.status === 422) {
+    const body = (await res.json()) as { errors: string[] };
+    throw new ValidationError(body.errors);
+  }
+  if (!res.ok) {
+    throw new Error(`リストを保存できませんでした（${res.status}）`);
+  }
+  return (await res.json()) as ListBasic;
+}

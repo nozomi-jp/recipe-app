@@ -8,7 +8,7 @@ Rails.application.routes.draw do
   # 画面（Next.js）から呼ぶ入口
   namespace :api do
     get "health", to: "health#show"
-    resources :lists, only: %i[index]
+    resources :lists, only: %i[index create update destroy]
     resources :recipes, only: %i[show create update destroy] do
       # カードの移動・並べ替え（F-08）
       patch :move, on: :member
