@@ -1,8 +1,11 @@
-import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
-// Windows では、ドライブ名が小文字（c:\）のフォルダから動かすとテストが失敗することがある。
-// そのため、このファイルの場所（大文字の C:\）をテストの起点にする
+// 自動テスト（npm test）の設定
 export default defineConfig({
-  root: fileURLToPath(new URL(".", import.meta.url)),
+  test: {
+    // 一度読んだファイルを保存しておくしくみ（キャッシュ）をオフにする（イシュー #53）
+    // オンのとき、ファイルを書きかえた直後の1回目だけ「テストがない」と出て失敗することがあった。
+    // テストは少ないので、オフにしても速さはほとんど変わらない
+    fsModuleCache: false,
+  },
 });
