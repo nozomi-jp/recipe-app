@@ -42,48 +42,65 @@
 
 いるもの：Docker Desktop、Node.js（26）。Ruby は Docker の中で動くので、パソコンに入れなくてよい。
 
+> 手順の灰色の箱のうち、**「打つ」** と書いてある箱だけをターミナルに打つ。**「出てくる文字（打たない）」** の箱は、画面にこう出たら成功、という見本。
+
 1. Cursor の上のメニューから「ターミナル」→「新しいターミナル」を選んで、ターミナルを開く。
 2. ターミナルが `recipe-app` フォルダにいることを確かめる。Cursor で `recipe-app` フォルダを開いていれば、ターミナルははじめからそこにいる（行の頭に `…\recipe-app>` と出る）。
 3. パスワードのファイル `.env` を作る（もうあれば、とばす）。
-   ```
+   打つ（1行ずつ打って Enter）：
+   ```powershell
    Copy-Item .env.example .env
    ```
    できた `.env` を Cursor で開き、「ここに〜のパスワード」の2か所を、自分で決めた長い文字に書きかえて保存する。
 4. Docker Desktop を起動してから、Rails と MySQL を作って起動する（数分かかる）。
-   ```
+   打つ（1行ずつ打って Enter）：
+   ```powershell
    docker compose up -d --build
    ```
-   最後に `Container recipe-app-api-1  Started` と出て、入力できる状態に戻ったら、次へ進む。
-5. データベースを準備する。
+   最後に次の行が出て、入力できる状態に戻ったら、次へ進む。
+   出てくる文字（打たない）：
+   ```text
+   Container recipe-app-api-1  Started
    ```
+5. データベースを準備する。
+   打つ（1行ずつ打って Enter）：
+   ```powershell
    docker compose exec api bin/rails db:prepare
    ```
 6. PowerShell で npm を動かせるようにする（自分のユーザーだけ）。Windows の PowerShell は、はじめはスクリプトを動かさない設定なので、このままだと npm のコマンドがエラーになる。
-   ```
+   打つ（1行ずつ打って Enter）：
+   ```powershell
    Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
    ```
    「実行ポリシーを変更しますか？」と聞かれたら `Y` を打って Enter。`Get-ExecutionPolicy -Scope CurrentUser` で `RemoteSigned` と出れば変わっている。
 7. 画面の道具を入れる。
-   ```
+   打つ（1行ずつ打って Enter）：
+   ```powershell
    cd frontend
    npm install
    ```
 
 ## 起動のしかた（毎回）
 
+> **「打つ」** の箱だけを打つ。**「出てくる文字（打たない）」** の箱は、画面に出る文字の見本。
+
 1. Docker Desktop を起動する。
 2. Cursor の上のメニューから「ターミナル」→「新しいターミナル」を選んで、ターミナルを開く（`recipe-app` フォルダにいる）。
 3. Rails と MySQL を起動する。
-   ```
+   打つ（1行ずつ打って Enter）：
+   ```powershell
    docker compose up -d
    ```
    MySQL の準備ができるのを待ってから Rails が起動するので、10〜30秒ほどかかる。最後に次の行が出て、入力できる状態（`…\recipe-app>`）に戻ったら、次へ進む。
-   ```
+   出てくる文字（打たない）：
+   ```text
+   Container recipe-app-db-1  Healthy
    Container recipe-app-api-1  Started
    ```
    もう動いていたときは、`Started` のかわりに `Running` と出る。
 4. 画面を起動する。
-   ```
+   打つ（1行ずつ打って Enter）：
+   ```powershell
    cd frontend
    npm run dev
    ```
@@ -92,9 +109,9 @@
 
 ## 動いているかの確かめ方
 
-http://localhost:3000 に、次の3行が出れば、3つともつながっている。
+http://localhost:3000 に、次の3行が出れば、3つともつながっている（ブラウザに出る文字）。
 
-```
+```text
 画面（Next.js）：OK
 裏側（Rails）：OK
 データベース（MySQL）：OK（版 8.4.13）
@@ -104,8 +121,14 @@ http://localhost:3000 に、次の3行が出れば、3つともつながって�
 
 1. 画面を動かしているターミナルで、`Ctrl` を押しながら `C` を押す（画面が止まる）。
 2. 新しいターミナルを開き（`recipe-app` フォルダにいる）、Rails と MySQL を止める。
-   ```
+   打つ（1行ずつ打って Enter）：
+   ```powershell
    docker compose stop
+   ```
+   出てくる文字（打たない）：
+   ```text
+   Container recipe-app-api-1  Stopped
+   Container recipe-app-db-1  Stopped
    ```
    止めても、データは消えない。
 
