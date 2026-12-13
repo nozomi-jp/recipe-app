@@ -42,39 +42,33 @@
 
 いるもの：Docker Desktop、Node.js（26）。Ruby は Docker の中で動くので、パソコンに入れなくてよい。
 
-> 手順の箱は2種類ある。**【入力する】** の箱だけをターミナルに入力する。**【これが表示されたらOK】** の箱は、画面にこう出たら成功、という見本なので入力しない。
+> 灰色の四角の中は、ターミナルに入力するもの（1行ずつ入力して Enter）。【】でかこんだ文字は、表示されたらOKという見本なので、入力しない。
 
 1. Cursor の上のメニューから「ターミナル」→「新しいターミナル」を選んで、ターミナルを開く。
-2. ターミナルが `recipe-app` フォルダにいることを確かめる。Cursor で `recipe-app` フォルダを開いていれば、ターミナルははじめからそこにいる（行の頭に `…\recipe-app>` と出る）。
+2. ターミナルが `recipe-app` フォルダにいることを確かめる。Cursor で `recipe-app` フォルダを開いていれば、ターミナルははじめからそこにいる（行の頭に【…\recipe-app>】と表示される）。
 3. パスワードのファイル `.env` を作る（もうあれば、とばす）。
-   【入力する】1行ずつ入力して Enter
    ```powershell
    Copy-Item .env.example .env
    ```
    できた `.env` を Cursor で開き、「ここに〜のパスワード」の2か所を、自分で決めた長い文字に書きかえて保存する。
 4. Docker Desktop を起動してから、Rails と MySQL を作って起動する（数分かかる）。
-   【入力する】1行ずつ入力して Enter
    ```powershell
    docker compose up -d --build
    ```
-   最後に次の行が出て、入力できる状態に戻ったら、次へ進む。
-   【これが表示されたらOK】（入力しない）
-   ```text
-   Container recipe-app-api-1  Started
-   ```
+   次のように表示されて、入力できる状態に戻ったらOK。次へ進む：
+
+   【Container recipe-app-api-1  Started】
+
 5. データベースを準備する。
-   【入力する】1行ずつ入力して Enter
    ```powershell
    docker compose exec api bin/rails db:prepare
    ```
 6. PowerShell で npm を動かせるようにする（自分のユーザーだけ）。Windows の PowerShell は、はじめはスクリプトを動かさない設定なので、このままだと npm のコマンドがエラーになる。
-   【入力する】1行ずつ入力して Enter
    ```powershell
    Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
    ```
-   「実行ポリシーを変更しますか？」と聞かれたら `Y` を打って Enter。`Get-ExecutionPolicy -Scope CurrentUser` で `RemoteSigned` と出れば変わっている。
+   「実行ポリシーを変更しますか？」と聞かれたら `Y` を打って Enter。確かめるときは `Get-ExecutionPolicy -Scope CurrentUser` と入力して、【RemoteSigned】と表示されれば変わっている。
 7. 画面の道具を入れる。
-   【入力する】1行ずつ入力して Enter
    ```powershell
    cd frontend
    npm install
@@ -82,56 +76,50 @@
 
 ## 起動のしかた（毎回）
 
-> **【入力する】** の箱だけを入力する。**【これが表示されたらOK】** の箱は見本なので入力しない。
+> 灰色の四角の中は、入力するもの。【】でかこんだ文字は、表示されたらOKという見本（入力しない）。
 
 1. Docker Desktop を起動する。
 2. Cursor の上のメニューから「ターミナル」→「新しいターミナル」を選んで、ターミナルを開く（`recipe-app` フォルダにいる）。
 3. Rails と MySQL を起動する。
-   【入力する】1行ずつ入力して Enter
    ```powershell
    docker compose up -d
    ```
-   MySQL の準備ができるのを待ってから Rails が起動するので、10〜30秒ほどかかる。最後に次の行が出て、入力できる状態（`…\recipe-app>`）に戻ったら、次へ進む。
-   【これが表示されたらOK】（入力しない）
-   ```text
-   Container recipe-app-db-1  Healthy
-   Container recipe-app-api-1  Started
-   ```
-   もう動いていたときは、`Started` のかわりに `Running` と出る。
+   MySQL の準備ができるのを待ってから Rails が起動するので、10〜30秒ほどかかる。次のように表示されて、入力できる状態（【…\recipe-app>】）に戻ったらOK。次へ進む：
+
+   【Container recipe-app-db-1  Healthy】  
+   【Container recipe-app-api-1  Started】
+
+   もう動いていたときは、【Started】のかわりに【Running】と表示される。
 4. 画面を起動する。
-   【入力する】1行ずつ入力して Enter
    ```powershell
    cd frontend
    npm run dev
    ```
-   `Ready` と出たら起動できている。このターミナルは、画面を動かしているあいだ開いたままにする。
+   【Ready】と表示されたら起動できている。このターミナルは、画面を動かしているあいだ開いたままにする。
 5. Firefox で http://localhost:3000 を開く。
 
 ## 動いているかの確かめ方
 
 http://localhost:3000 を開く。
 
-【これが表示されたらOK】（ブラウザに、次の3行が出れば、3つともつながっている）
+ブラウザに次の3行が表示されたらOK（3つともつながっている）：
 
-```text
-画面（Next.js）：OK
-裏側（Rails）：OK
-データベース（MySQL）：OK（版 8.4.13）
-```
+【画面（Next.js）：OK】  
+【裏側（Rails）：OK】  
+【データベース（MySQL）：OK（版 8.4.13）】
 
 ## 止め方
 
 1. 画面を動かしているターミナルで、`Ctrl` を押しながら `C` を押す（画面が止まる）。
 2. 新しいターミナルを開き（`recipe-app` フォルダにいる）、Rails と MySQL を止める。
-   【入力する】1行ずつ入力して Enter
    ```powershell
    docker compose stop
    ```
-   【これが表示されたらOK】（入力しない）
-   ```text
-   Container recipe-app-api-1  Stopped
-   Container recipe-app-db-1  Stopped
-   ```
+   次のように表示されたらOK：
+
+   【Container recipe-app-api-1  Stopped】  
+   【Container recipe-app-db-1  Stopped】
+
    止めても、データは消えない。
 
 ## 困ったとき
