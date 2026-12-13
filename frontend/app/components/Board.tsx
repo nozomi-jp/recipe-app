@@ -149,13 +149,18 @@ export default function Board() {
                     {list.recipes.map((recipe, index) => (
                       <Draggable key={recipe.id} draggableId={String(recipe.id)} index={index}>
                         {(drag, dragState) => (
-                          <button
+                          // <button> の上ではドラッグを始められない道具なので、<div> にする
+                          // （dragHandleProps に role="button" と tabIndex が入っている）
+                          <div
                             ref={drag.innerRef}
                             {...drag.draggableProps}
                             {...drag.dragHandleProps}
-                            type="button"
                             className={`${styles.card} ${dragState.isDragging ? styles.dragging : ""}`}
                             onClick={() => setOpened({ kind: "view", recipeId: recipe.id })}
+                            onKeyDown={(e) => {
+                              // Enter で開く（スペースは、キーボードでカードを持ち上げるのに使う）
+                              if (e.key === "Enter") setOpened({ kind: "view", recipeId: recipe.id });
+                            }}
                           >
                             <span className={styles.cardName}>{recipe.name}</span>
                             <span className={styles.cardMeta}>
@@ -163,7 +168,7 @@ export default function Board() {
                               {recipe.cooking_minutes != null && <span>⏱ {recipe.cooking_minutes}分</span>}
                               {recipe.servings != null && <span>{recipe.servings}人分</span>}
                             </span>
-                          </button>
+                          </div>
                         )}
                       </Draggable>
                     ))}
