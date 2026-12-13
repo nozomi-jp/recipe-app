@@ -53,6 +53,7 @@
    ```
    docker compose up -d --build
    ```
+   最後に `Container recipe-app-api-1  Started` と出て、入力できる状態に戻ったら、次へ進む。
 5. データベースを準備する。
    ```
    docker compose exec api bin/rails db:prepare
@@ -71,6 +72,11 @@
    ```
    docker compose up -d
    ```
+   MySQL の準備ができるのを待ってから Rails が起動するので、10〜30秒ほどかかる。最後に次の行が出て、入力できる状態（`…\recipe-app>`）に戻ったら、次へ進む。
+   ```
+   Container recipe-app-api-1  Started
+   ```
+   もう動いていたときは、`Started` のかわりに `Running` と出る。
 4. 画面を起動する。
    ```
    cd frontend
