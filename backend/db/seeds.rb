@@ -1,9 +1,12 @@
-# This file should ensure the existence of records required to run the application in every environment (production,
-# development, test). The code here should be idempotent so that it can be executed at any point in every environment.
-# The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
-#
-# Example:
-#
-#   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
-#     MovieGenre.find_or_create_by!(name: genre_name)
-#   end
+# 最初に入れておくデータ（F-01：初めて開いたときは4つのリストがある）
+# 何回動かしても、リストが1つもないときだけ入れる
+if List.none?
+  [
+    { name: "主食", color: "yellow" },
+    { name: "主菜", color: "red" },
+    { name: "副菜", color: "green" },
+    { name: "汁物", color: "blue" },
+  ].each_with_index do |attrs, index|
+    List.create!(attrs.merge(position: index))
+  end
+end
