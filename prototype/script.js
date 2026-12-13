@@ -502,6 +502,14 @@ document.getElementById("edit-button").addEventListener("click", () => {
 // ---- 入力画面（追加・編集） ----
 const ingredientRows = document.getElementById("ingredient-rows");
 
+// 分量の全角の数字・「／」・「．」を半角に変える。「少々」などの文字はそのまま
+function toHalfWidthAmount(text) {
+  return text
+    .replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
+    .replace(/／/g, "/")
+    .replace(/．/g, ".");
+}
+
 function addIngredientRow(item = ing("")) {
   const row = document.createElement("div");
   row.className = "ingredient-row";
@@ -515,6 +523,10 @@ function addIngredientRow(item = ing("")) {
   amount.maxLength = 10;
   amount.value = item.amount;
   amount.dataset.part = "amount";
+  // 入力が終わって次の欄に移ったら、全角の数字・「／」・「．」を半角にする（6.1）
+  amount.addEventListener("change", () => {
+    amount.value = toHalfWidthAmount(amount.value);
+  });
   const unit = document.createElement("input");
   unit.placeholder = "個";
   unit.maxLength = 10;
