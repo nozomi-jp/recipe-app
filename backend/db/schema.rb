@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_083057) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_120000) do
   create_table "ingredients", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "recipe_id", null: false
     t.string "name", limit: 30, null: false
@@ -38,6 +38,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_083057) do
   create_table "recipes", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "list_id", null: false
     t.string "name", limit: 50, null: false
+    t.string "genre", limit: 10, default: "", null: false
     t.integer "servings"
     t.integer "cooking_minutes"
     t.text "steps"
@@ -51,6 +52,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_083057) do
     t.check_constraint "(`memo` is null) or (char_length(`memo`) <= 1000)", name: "recipes_memo_length"
     t.check_constraint "(`servings` is null) or (`servings` between 1 and 99)", name: "recipes_servings_range"
     t.check_constraint "(`steps` is null) or (char_length(`steps`) <= 4000)", name: "recipes_steps_length"
+    t.check_constraint "`genre` in (_utf8mb4'',_utf8mb4'wa',_utf8mb4'yo',_utf8mb4'chu')", name: "recipes_genre_choices"
     t.check_constraint "char_length(`name`) >= 1", name: "recipes_name_not_empty"
   end
 

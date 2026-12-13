@@ -1,0 +1,27 @@
+/* ラベルの色（要件定義書 7.2）。もとの和の色を、文字は 25% 黒に、地は 80% 白によせた */
+.label {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: bold;
+  line-height: 1.5;
+}
+
+/* 和風：鶯色 */
+.wa {
+  background: #e9e8d7;
+  color: #6e6929;
+}
+
+/* 洋風：煉瓦色 */
+.yo {
+  background: #f0dcd6;
+  color: #883e26;
+}
+
+/* 中華：臙脂色 */
+.chu {
+  background: #f1d9da;
+  color: #8b3035;
+}

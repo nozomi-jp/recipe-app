@@ -62,6 +62,7 @@
 /* 時間・人数がなくても、カードの高さをそろえる */
 .cardMeta {
   display: flex;
+  align-items: center;
   gap: 8px;
   min-height: 18px;
   color: var(--sub-text);

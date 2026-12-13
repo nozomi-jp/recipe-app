@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { fetchLists, type List, type Recipe } from "../lib/api";
 import { listColorValue } from "../lib/listColors";
 import EditDialog from "./EditDialog";
+import GenreLabel from "./GenreLabel";
 import ViewDialog from "./ViewDialog";
 import styles from "./Board.module.css";
 
@@ -75,6 +76,7 @@ export default function Board() {
                 >
                   <span className={styles.cardName}>{recipe.name}</span>
                   <span className={styles.cardMeta}>
+                    <GenreLabel genre={recipe.genre} />
                     {recipe.cooking_minutes != null && <span>⏱ {recipe.cooking_minutes}分</span>}
                     {recipe.servings != null && <span>{recipe.servings}人分</span>}
                   </span>

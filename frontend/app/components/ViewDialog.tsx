@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { deleteRecipe, fetchRecipe, type Recipe } from "../lib/api";
 import { scaleAmount } from "../lib/amount";
+import GenreLabel from "./GenreLabel";
 import styles from "./Dialog.module.css";
 
 type Props = {
@@ -59,8 +60,9 @@ export default function ViewDialog({ recipeId, onClose, onEdit, onDeleted }: Pro
       {recipe && (
         <>
           <h2 className={styles.title}>{recipe.name}</h2>
-          {(recipe.cooking_minutes || recipe.servings) && (
+          {(recipe.genre || recipe.cooking_minutes || recipe.servings) && (
             <div className={styles.meta}>
+              <GenreLabel genre={recipe.genre} />
               {recipe.cooking_minutes && <span>⏱ {recipe.cooking_minutes}分</span>}
               {recipe.servings && <span>{recipe.servings}人分</span>}
             </div>

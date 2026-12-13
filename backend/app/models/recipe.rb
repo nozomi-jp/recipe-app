@@ -1,6 +1,8 @@
 # レシピ（カード1枚）
 class Recipe < ApplicationRecord
   MAX_INGREDIENTS = 50
+  # ジャンル（F-09）。wa＝和風、yo＝洋風、chu＝中華、空の文字＝なし
+  GENRES = ["", "wa", "yo", "chu"].freeze
 
   belongs_to :list
   has_many :ingredients, -> { order(:position, :id) }, dependent: :destroy, inverse_of: :recipe
@@ -9,6 +11,7 @@ class Recipe < ApplicationRecord
   accepts_nested_attributes_for :ingredients, reject_if: ->(attrs) { attrs["name"].to_s.strip.empty? }
 
   validates :name, presence: true, length: { maximum: 50 }
+  validates :genre, inclusion: { in: GENRES, message: "は和風・洋風・中華・なしから選んでください" }
   validates :servings, numericality: { only_integer: true, in: 1..99, message: "は1〜99の数で入れてください" }, allow_nil: true
   validates :cooking_minutes, numericality: { only_integer: true, in: 1..999, message: "は1〜999の数で入れてください" }, allow_nil: true
   validates :steps, length: { maximum: 4000 }

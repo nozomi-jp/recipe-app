@@ -42,7 +42,7 @@ module Api
     # 受け取ってよい項目だけを通す。材料は上から順に並び順をつける
     def recipe_params
       permitted = params.require(:recipe).permit(
-        :list_id, :name, :servings, :cooking_minutes, :steps, :memo,
+        :list_id, :name, :genre, :servings, :cooking_minutes, :steps, :memo,
         ingredients: %i[name amount unit]
       )
       # 食材が空の行は保存しないので、先にのぞいてから、上から順に並び順をつける
@@ -55,7 +55,7 @@ module Api
 
     def recipe_json(recipe)
       recipe.as_json(
-        only: %i[id list_id name servings cooking_minutes steps memo position],
+        only: %i[id list_id name genre servings cooking_minutes steps memo position],
         include: { ingredients: { only: %i[id name amount unit position] } }
       )
     end

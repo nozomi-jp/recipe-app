@@ -6,7 +6,7 @@ module Api
       lists = List.ordered.includes(:recipes)
       render json: lists.as_json(
         only: %i[id name color position],
-        include: { recipes: { only: %i[id name servings cooking_minutes position] } }
+        include: { recipes: { only: %i[id name genre servings cooking_minutes position] } }
       )
     end
   end

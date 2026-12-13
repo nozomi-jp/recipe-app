@@ -5,6 +5,7 @@
 export type RecipeSummary = {
   id: number;
   name: string;
+  genre: string; // wa・yo・chu、なしは空の文字
   servings: number | null;
   cooking_minutes: number | null;
   position: number;
@@ -30,6 +31,7 @@ export type Recipe = {
   id: number;
   list_id: number;
   name: string;
+  genre: string; // wa・yo・chu、なしは空の文字
   servings: number | null;
   cooking_minutes: number | null;
   steps: string | null;
@@ -42,6 +44,7 @@ export type Recipe = {
 export type RecipeInput = {
   list_id: number;
   name: string;
+  genre: string; // wa・yo・chu、なしは空の文字
   servings: number | null;
   cooking_minutes: number | null;
   steps: string;
