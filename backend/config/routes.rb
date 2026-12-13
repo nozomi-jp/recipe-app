@@ -8,6 +8,7 @@ Rails.application.routes.draw do
   # 画面（Next.js）から呼ぶ入口
   namespace :api do
     get "health", to: "health#show"
+    resources :lists, only: %i[index]
   end
 
   # Defines the root path route ("/")
