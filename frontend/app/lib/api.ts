@@ -110,3 +110,15 @@ async function sendRecipe(url: string, method: string, input: RecipeInput): Prom
   }
   return (await res.json()) as Recipe;
 }
+
+// カードを動かす（F-08）。listId のリストの、上から index 番目（0から数える）に入れる
+export async function moveRecipe(id: number, listId: number, index: number): Promise<void> {
+  const res = await fetch(`/api/recipes/${id}/move`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ list_id: listId, position: index }),
+  });
+  if (!res.ok) {
+    throw new Error(`カードを動かせませんでした（${res.status}）`);
+  }
+}

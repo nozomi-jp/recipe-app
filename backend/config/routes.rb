@@ -9,7 +9,10 @@ Rails.application.routes.draw do
   namespace :api do
     get "health", to: "health#show"
     resources :lists, only: %i[index]
-    resources :recipes, only: %i[show create update destroy]
+    resources :recipes, only: %i[show create update destroy] do
+      # カードの移動・並べ替え（F-08）
+      patch :move, on: :member
+    end
   end
 
   # Defines the root path route ("/")
