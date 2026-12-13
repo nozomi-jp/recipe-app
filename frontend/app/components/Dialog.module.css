@@ -170,6 +170,53 @@
   line-height: 1.7;
 }
 
+/* 材料の見出しと「− 2 人分 ＋」を横にならべる */
+.sectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.sectionHead h3 {
+  margin: 0;
+}
+
+.servings {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.servings button {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--foreground);
+  font: inherit;
+  cursor: pointer;
+}
+
+.servings button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.hint {
+  margin: 0 0 6px;
+  color: var(--sub-text);
+  font-size: 13px;
+}
+
+/* 人数で計算して変わった分量 */
+.changed {
+  color: var(--accent);
+  font-weight: bold;
+}
+
 .ingredientsTable {
   width: 100%;
   border-collapse: collapse;
