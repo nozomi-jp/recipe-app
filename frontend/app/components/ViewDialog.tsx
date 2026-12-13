@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { deleteRecipe, fetchRecipe, type Recipe } from "../lib/api";
-import { amountText } from "../lib/amount";
+import { scaleAmount } from "../lib/amount";
 import styles from "./Dialog.module.css";
 
 type Props = {
@@ -18,6 +18,8 @@ export default function ViewDialog({ recipeId, onClose, onEdit, onDeleted }: Pro
   const [recipe, setRecipe] = useState<Recipe | null>(null);
   const [failed, setFailed] = useState(false);
   const [deleteFailed, setDeleteFailed] = useState(false);
+  // 見ている人数。はじめは「何人分」と同じ（6.2）
+  const [viewing, setViewing] = useState<number | null>(null);
 
   useEffect(() => {
     // 開発中は React が2回呼ぶことがあるので、もう開いていたら何もしない
@@ -27,7 +29,10 @@ export default function ViewDialog({ recipeId, onClose, onEdit, onDeleted }: Pro
 
   useEffect(() => {
     fetchRecipe(recipeId)
-      .then(setRecipe)
+      .then((data) => {
+        setRecipe(data);
+        setViewing(data.servings);
+      })
       .catch(() => setFailed(true));
   }, [recipeId]);
 
@@ -62,15 +67,46 @@ export default function ViewDialog({ recipeId, onClose, onEdit, onDeleted }: Pro
           )}
           {recipe.ingredients.length > 0 && (
             <section className={styles.section}>
-              <h3>材料</h3>
+              <div className={styles.sectionHead}>
+                <h3>材料</h3>
+                {recipe.servings && viewing && (
+                  <div className={styles.servings}>
+                    <button
+                      type="button"
+                      aria-label="1人へらす"
+                      disabled={viewing <= 1}
+                      onClick={() => setViewing(viewing - 1)}
+                    >
+                      −
+                    </button>
+                    <span aria-live="polite">{viewing} 人分</span>
+                    <button
+                      type="button"
+                      aria-label="1人ふやす"
+                      disabled={viewing >= 99}
+                      onClick={() => setViewing(viewing + 1)}
+                    >
+                      ＋
+                    </button>
+                  </div>
+                )}
+              </div>
+              {!recipe.servings && (
+                <p className={styles.hint}>「何人分」を入れると、人数に合わせて分量を計算できます</p>
+              )}
               <table className={styles.ingredientsTable}>
                 <tbody>
-                  {recipe.ingredients.map((item, index) => (
-                    <tr key={item.id ?? index}>
-                      <td>{item.name}</td>
-                      <td>{amountText(item.amount, item.unit)}</td>
-                    </tr>
-                  ))}
+                  {recipe.ingredients.map((item, index) => {
+                    // 「何人分」がないときは計算しない（書いたとおりに出す）
+                    const base = recipe.servings ?? 1;
+                    const amount = scaleAmount(item.amount, item.unit, base, viewing ?? base);
+                    return (
+                      <tr key={item.id ?? index}>
+                        <td>{item.name}</td>
+                        <td className={amount.changed ? styles.changed : undefined}>{amount.text}</td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </section>
