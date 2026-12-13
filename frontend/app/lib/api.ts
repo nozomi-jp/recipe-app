@@ -1,18 +1,92 @@
 // 裏側（Rails）を呼ぶ処理をまとめるところ（NFR-19）
 // /api/... は next.config.ts の設定で Rails に転送される
 
+// カードに出す分だけのレシピ
+export type RecipeSummary = {
+  id: number;
+  name: string;
+  servings: number | null;
+  cooking_minutes: number | null;
+  position: number;
+};
+
 export type List = {
   id: number;
   name: string;
   color: string;
   position: number;
+  recipes: RecipeSummary[];
 };
 
-// リストを左から順にもらう
+export type Ingredient = {
+  id?: number;
+  name: string;
+  amount: string;
+  unit: string;
+};
+
+// 見る画面に出す、レシピのすべて
+export type Recipe = {
+  id: number;
+  list_id: number;
+  name: string;
+  servings: number | null;
+  cooking_minutes: number | null;
+  steps: string | null;
+  memo: string | null;
+  position: number;
+  ingredients: Ingredient[];
+};
+
+// 追加するときに送る中身
+export type RecipeInput = {
+  list_id: number;
+  name: string;
+  servings: number | null;
+  cooking_minutes: number | null;
+  steps: string;
+  memo: string;
+  ingredients: { name: string; amount: string; unit: string }[];
+};
+
+// 裏側が「決まりに合わない」と返したときのエラー。理由（日本語）を持つ
+export class ValidationError extends Error {
+  constructor(public reasons: string[]) {
+    super(reasons.join("\n"));
+  }
+}
+
+// リストを左から順に、中のレシピといっしょにもらう
 export async function fetchLists(): Promise<List[]> {
   const res = await fetch("/api/lists");
   if (!res.ok) {
     throw new Error(`リストを読みこめませんでした（${res.status}）`);
   }
   return (await res.json()) as List[];
+}
+
+// レシピ1つを、材料といっしょにもらう
+export async function fetchRecipe(id: number): Promise<Recipe> {
+  const res = await fetch(`/api/recipes/${id}`);
+  if (!res.ok) {
+    throw new Error(`レシピを読みこめませんでした（${res.status}）`);
+  }
+  return (await res.json()) as Recipe;
+}
+
+// レシピを追加する。決まりに合わないときは ValidationError を投げる
+export async function createRecipe(input: RecipeInput): Promise<Recipe> {
+  const res = await fetch("/api/recipes", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ recipe: input }),
+  });
+  if (res.status === 422) {
+    const body = (await res.json()) as { errors: string[] };
+    throw new ValidationError(body.errors);
+  }
+  if (!res.ok) {
+    throw new Error(`保存できませんでした（${res.status}）`);
+  }
+  return (await res.json()) as Recipe;
 }
