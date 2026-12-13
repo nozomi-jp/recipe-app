@@ -30,3 +30,19 @@ export function moveCard(lists: List[], recipeId: number, to: CardPlace): List[]
     return { ...l, recipes };
   });
 }
+
+// 検索・絞り込みで一部のカードだけが見えているときに、
+// 見えているカードの中で visibleIndex 番目に落とした場所を、本当の並びの場所に直す（F-08・F-10）
+// 動かすカード（recipeId）は、のぞいて数える（moveCard と同じ数え方）
+export function realIndex(
+  list: List,
+  recipeId: number,
+  visibleIndex: number,
+  isVisible: (recipe: List["recipes"][number]) => boolean,
+): number {
+  const others = list.recipes.filter((r) => r.id !== recipeId);
+  const visible = others.filter(isVisible);
+  if (visibleIndex < visible.length) return others.indexOf(visible[visibleIndex]);
+  if (visible.length === 0) return others.length;
+  return others.indexOf(visible[visible.length - 1]) + 1;
+}

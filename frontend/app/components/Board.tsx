@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { DragDropContext, Draggable, Droppable, type DropResult } from "@hello-pangea/dnd";
 import {
   createList,
@@ -14,7 +14,9 @@ import {
   type Recipe,
 } from "../lib/api";
 import { listColorValue } from "../lib/listColors";
-import { findCard, moveCard, type CardPlace } from "../lib/moveCard";
+import { GENRES, type Genre } from "../lib/genres";
+import { findCard, moveCard, realIndex, type CardPlace } from "../lib/moveCard";
+import { matchesRecipe } from "../lib/search";
 import AddList from "./AddList";
 import ConfirmDialog from "./ConfirmDialog";
 import EditDialog from "./EditDialog";
@@ -51,8 +53,11 @@ function isTyping(target: EventTarget | null): boolean {
 }
 
 // ボード：リスト（列）を横に並べ、中にレシピのカードを並べる（7.1）
-export default function Board() {
+export default function Board({ title }: { title: ReactNode }) {
   const [state, setState] = useState<State>({ kind: "loading" });
+  // 検索の言葉と、絞り込み中のジャンル（"" は絞り込みなし）（F-10・F-11）
+  const [word, setWord] = useState("");
+  const [genre, setGenre] = useState<Genre | "">("");
   const [opened, setOpened] = useState<Opened>({ kind: "none" });
   // 削除を確かめているリスト（F-04）
   const [deleting, setDeleting] = useState<List | null>(null);
@@ -188,9 +193,12 @@ export default function Board() {
     if (source.droppableId === destination.droppableId && source.index === destination.index) return;
     const recipeId = Number(draggableId);
     const from = findCard(state.lists, recipeId);
-    if (!from) return;
+    const toList = state.lists.find((l) => l.id === Number(destination.droppableId));
+    if (!from || !toList) return;
+    // 検索・絞り込み中は、見えているカードの中での場所を、本当の並びの場所に直す
+    const index = realIndex(toList, recipeId, destination.index, isShown);
     remember({ kind: "move", recipeId, from });
-    move(recipeId, { listId: Number(destination.droppableId), index: destination.index });
+    move(recipeId, { listId: toList.id, index });
   }
 
   // 保存したら、ボードを読みこみ直して、そのレシピの見る画面を開く（F-05）
@@ -199,20 +207,66 @@ export default function Board() {
     reload();
   }
 
+  // 検索・絞り込みに当てはまるカードだけを見せる
+  function isShown(recipe: List["recipes"][number]): boolean {
+    return matchesRecipe(recipe, word, genre);
+  }
+  const filtering = word.trim() !== "" || genre !== "";
+
+  const header = (
+    <header className={styles.header}>
+      {title}
+      <input
+        type="search"
+        className={styles.search}
+        value={word}
+        placeholder="料理名・材料で検索"
+        aria-label="料理名・材料で検索"
+        onChange={(e) => setWord(e.target.value)}
+      />
+      <div className={styles.filters} role="group" aria-label="ジャンルで絞り込む">
+        {(Object.entries(GENRES) as [Genre, string][]).map(([key, text]) => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={genre === key}
+            className={`${styles.filter} ${styles[key]} ${genre === key ? styles.filterOn : ""}`}
+            // もう一度押すと、絞り込みをやめる
+            onClick={() => setGenre(genre === key ? "" : key)}
+          >
+            {text}
+          </button>
+        ))}
+      </div>
+    </header>
+  );
+
   if (state.kind === "loading") {
-    return <p className={styles.message}>読みこんでいます…</p>;
+    return (
+      <>
+        {header}
+        <p className={styles.message}>読みこんでいます…</p>
+      </>
+    );
   }
 
   if (state.kind === "error") {
     return (
-      <p className={styles.error}>
-        リストを読みこめませんでした。裏側（Rails）が起動しているか確かめてください。
-      </p>
+      <>
+        {header}
+        <p className={styles.error}>
+          リストを読みこめませんでした。裏側（Rails）が起動しているか確かめてください。
+        </p>
+      </>
     );
   }
 
+  const noMatch = filtering && state.lists.every((l) => !l.recipes.some(isShown));
+
   return (
     <>
+      {header}
+      {noMatch && <p className={styles.message}>当てはまるレシピは見つかりませんでした。</p>}
       <DragDropContext onDragEnd={handleDragEnd}>
         <main className={styles.board}>
           {state.lists.map((list) => (
@@ -234,7 +288,7 @@ export default function Board() {
                     {...drop.droppableProps}
                     className={`${styles.cards} ${dropState.isDraggingOver ? styles.dropping : ""}`}
                   >
-                    {list.recipes.map((recipe, index) => (
+                    {list.recipes.filter(isShown).map((recipe, index) => (
                       <Draggable key={recipe.id} draggableId={String(recipe.id)} index={index}>
                         {(drag, dragState) => (
                           // <button> の上ではドラッグを始められない道具なので、<div> にする

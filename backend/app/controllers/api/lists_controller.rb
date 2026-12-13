@@ -3,10 +3,16 @@ module Api
   class ListsController < ApplicationController
     # GET /api/lists：リストを左から順に、中のレシピ（カードに出す分だけ）といっしょに返す
     def index
-      lists = List.ordered.includes(:recipes)
+      lists = List.ordered.includes(recipes: :ingredients)
       render json: lists.as_json(
         only: %i[id name color position],
-        include: { recipes: { only: %i[id name genre servings cooking_minutes position] } }
+        include: {
+          recipes: {
+            only: %i[id name genre servings cooking_minutes position],
+            # 食材の名前は、検索に使う（F-10）
+            include: { ingredients: { only: %i[name] } }
+          }
+        }
       )
     end
 
