@@ -1,0 +1,19 @@
+/* 画面全体の色（要件定義書 7.2） */
+:root {
+  --background: #f8f4e6; /* 象牙色 */
+  --foreground: #3b3228;
+  --accent: #ed6d3d; /* 柿色 */
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  color: var(--foreground);
+  background: var(--background);
+  font-family: system-ui, "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+}
