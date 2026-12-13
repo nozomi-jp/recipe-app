@@ -53,6 +53,19 @@ GitHub: https://github.com/nozomi-jp/recipe-app （操作は `gh` コマンド�
 - **Claude Code のフック**（`.claude/settings.json` → `.claude/hooks/guard-git.sh`）：main の上での `git commit` / `git push`、どのブランチからでも main への直接 push、`git push --all` / `--mirror` を止める。止められたら、回避せずに上の流れに戻る。フックを外したり書き換えたりしない（変えるときはユーザーの指示とイシューが必要）。
 - **GitHub のルールセット**（main を保護）：main への直接 push、強制 push（force push）、main の削除を禁止。main への変更は PR からだけ入る。管理者も例外にしていない。
 
+## サーバーと番号（ポート）
+
+| 番号 | 動いているもの | 起動のしかた |
+| --- | --- | --- |
+| 3000 | 画面（Next.js、`frontend/`） | `frontend` で `npm run dev`（自分のパソコンの Node.js） |
+| 3001 | 裏側（Rails、`backend/`）。コンテナの中では 3000 | `docker compose up -d`（サービス名 `api`） |
+| 3306 | データベース（MySQL 8.4.13） | `docker compose up -d`（サービス名 `db`） |
+
+- 画面の `/api/...` は、`frontend/next.config.ts` の rewrites で Rails に転送する（CORS の設定はいらない）。
+- 番号を変えるときは、`compose.yaml`・`frontend/next.config.ts`・README の「番号の一覧」・この表を、いっしょに直す。
+- 起動・止め方・困ったときの手順は [README.md](README.md) にある。
+- 自分で起動したサーバーやコンテナは、作業の終わりに止める（または止め方をユーザーに伝える）。
+
 ## その他
 
 - 要件が決まったり変わったりしたら、`docs/requirements/README.md` の該当する章と、版・改訂履歴を更新する。
