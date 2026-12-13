@@ -1,5 +1,7 @@
 /* 見る画面・編集画面の共通の見た目 */
 .dialog {
+  /* 画面の真ん中に出す（globals.css で余白を 0 にしているので、ここで自動にもどす） */
+  margin: auto;
   width: 560px;
   max-width: calc(100vw - 32px);
   max-height: 90vh;
