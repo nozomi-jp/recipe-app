@@ -40,5 +40,10 @@ module Backend
     # Middleware like session, flash, cookies can be added back manually.
     # Skip views, helpers and assets when generating a new resource.
     config.api_only = true
+
+    # 日本語で動かす（エラーの理由を日本語で返す）。時刻は日本の時間
+    config.i18n.default_locale = :ja
+    config.i18n.available_locales = %i[ja en]
+    config.time_zone = "Tokyo"
   end
 end

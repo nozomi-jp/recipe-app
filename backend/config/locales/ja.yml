@@ -1,0 +1,46 @@
+# 日本語の言葉（エラーの理由など）
+ja:
+  activerecord:
+    models:
+      list: リスト
+      recipe: レシピ
+      ingredient: 材料
+    attributes:
+      list:
+        name: リスト名
+        color: 色
+        position: 並び順
+      recipe:
+        list: リスト
+        name: 料理名
+        servings: 何人分
+        cooking_minutes: 調理時間
+        steps: 作り方
+        memo: メモ
+        position: 並び順
+        ingredients: 材料
+      recipe/ingredients:
+        name: 食材
+        amount: 分量
+        unit: 単位
+      ingredient:
+        name: 食材
+        amount: 分量
+        unit: 単位
+    errors:
+      messages:
+        too_many: "は%{count}行までです"
+        record_invalid: "%{errors}"
+  errors:
+    format: "%{attribute}%{message}"
+    messages:
+      blank: "を入れてください"
+      required: "を選んでください"
+      too_long: "は%{count}文字までです"
+      inclusion: "が選べるものではありません"
+      not_a_number: "は数で入れてください"
+      not_an_integer: "は整数で入れてください"
+      in: "は%{count}の範囲で入れてください"
+      greater_than_or_equal_to: "は%{count}以上にしてください"
+      less_than_or_equal_to: "は%{count}以下にしてください"
+      invalid: "の形がちがいます"
