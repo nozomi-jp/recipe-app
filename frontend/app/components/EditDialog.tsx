@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createRecipe, updateRecipe, ValidationError, type Recipe } from "../lib/api";
 import { toHalfWidthAmount, UNIT_CHOICES } from "../lib/amount";
+import { DEFAULT_EMOJI, EMOJI_GROUPS, isSafeLink } from "../lib/emojis";
 import { GENRES, isGenre, type GenreOrNone } from "../lib/genres";
 import styles from "./Dialog.module.css";
 
@@ -24,10 +25,12 @@ type Form = {
   ingredients: Row[];
   steps: string;
   memo: string;
+  link: string;
+  emoji: string;
 };
 
 // 欄ごとのまちがいの理由
-type FieldErrors = { name?: string; servings?: string; cookingMinutes?: string };
+type FieldErrors = { name?: string; servings?: string; cookingMinutes?: string; link?: string };
 
 type Props = {
   // add：新しく追加する（どのリストに入れるか）／ edit：いまのレシピを直す
@@ -49,6 +52,8 @@ function emptyForm(): Form {
     ingredients: [emptyRow(), emptyRow(), emptyRow()],
     steps: "",
     memo: "",
+    link: "",
+    emoji: "", // 最初は「選ばない」（🍽️）が選ばれている
   };
 }
 
@@ -68,6 +73,8 @@ function formFrom(recipe: Recipe): Form {
     ingredients: rows.length > 0 ? rows : [emptyRow()],
     steps: recipe.steps ?? "",
     memo: recipe.memo ?? "",
+    link: recipe.link ?? "",
+    emoji: recipe.emoji ?? "",
   };
 }
 
@@ -99,6 +106,7 @@ export default function EditDialog({ mode, onClose, onSaved }: Props) {
   const nameRef = useRef<HTMLInputElement>(null);
   const servingsRef = useRef<HTMLInputElement>(null);
   const cookingMinutesRef = useRef<HTMLInputElement>(null);
+  const linkRef = useRef<HTMLInputElement>(null);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -131,11 +139,19 @@ export default function EditDialog({ mode, onClose, onSaved }: Props) {
     if (!name) found.name = "料理名を入れてください";
     if (servings === undefined) found.servings = "何人分は1〜99の数で入れてください";
     if (cookingMinutes === undefined) found.cookingMinutes = "調理時間は1〜999の数で入れてください";
+    const link = form.link.trim();
+    if (link && !isSafeLink(link)) found.link = "参考リンクはhttp://かhttps://で始まるURLを入れてください";
     setFieldErrors(found);
     if (Object.keys(found).length > 0) {
       setErrors([]);
       // いちばん上のまちがっている欄まで自動でスクロールして、入力できるようにする
-      const first = found.name ? nameRef : found.servings ? servingsRef : cookingMinutesRef;
+      const first = found.name
+        ? nameRef
+        : found.servings
+          ? servingsRef
+          : found.cookingMinutes
+            ? cookingMinutesRef
+            : linkRef;
       first.current?.focus();
       first.current?.scrollIntoView({ block: "center", behavior: "smooth" });
       return;
@@ -152,6 +168,8 @@ export default function EditDialog({ mode, onClose, onSaved }: Props) {
         cooking_minutes: cookingMinutes ?? null,
         steps: form.steps,
         memo: form.memo,
+        link,
+        emoji: form.emoji,
         // 食材が空の行は保存しない（6.1）
         ingredients: form.ingredients
           .filter((row) => row.name.trim() !== "")
@@ -326,6 +344,28 @@ export default function EditDialog({ mode, onClose, onSaved }: Props) {
           )}
         </div>
 
+        <div className={styles.field}>
+          <span className={styles.label}>
+            目印の絵文字 <small className={styles.note}>（ほかのレシピと同じでもよい）</small>
+          </span>
+          <div className={styles.emojiArea}>
+            <div className={styles.emojiCurrent} title="いま選んでいる絵文字" aria-hidden>
+              {form.emoji || DEFAULT_EMOJI}
+            </div>
+            <div className={styles.emojiPicker} role="radiogroup" aria-label="目印の絵文字">
+              <EmojiChoice emoji="" label={`とくに決めない（${DEFAULT_EMOJI}）`} form={form} update={update} />
+              {EMOJI_GROUPS.map(([group, list]) => (
+                <div key={group}>
+                  <p className={styles.emojiGroup}>{group}</p>
+                  {list.map((emoji) => (
+                    <EmojiChoice key={emoji} emoji={emoji} label={emoji} form={form} update={update} />
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
         <label className={styles.field}>
           <span className={styles.label}>作り方</span>
           <textarea
@@ -345,6 +385,29 @@ export default function EditDialog({ mode, onClose, onSaved }: Props) {
             value={form.memo}
             onChange={(e) => update({ memo: e.target.value })}
           />
+        </label>
+
+        <label className={styles.field}>
+          <span className={styles.label}>参考リンク</span>
+          <input
+            ref={linkRef}
+            type="url"
+            maxLength={2000}
+            placeholder="https://"
+            value={form.link}
+            className={fieldErrors.link ? styles.invalid : undefined}
+            aria-invalid={!!fieldErrors.link}
+            onChange={(e) => {
+              update({ link: e.target.value });
+              setFieldErrors((f) => ({ ...f, link: undefined }));
+            }}
+          />
+          {fieldErrors.link && <span className={styles.error}>{fieldErrors.link}</span>}
+          {isSafeLink(form.link) && (
+            <a className={styles.linkOpen} href={form.link.trim()} target="_blank" rel="noopener noreferrer">
+              リンクを開いて確かめる ↗
+            </a>
+          )}
         </label>
 
         {/* 保存ボタンのすぐ上にも出して、押したところで気づけるようにする */}
@@ -368,5 +431,33 @@ export default function EditDialog({ mode, onClose, onSaved }: Props) {
         </div>
       </form>
     </dialog>
+  );
+}
+
+// 絵文字の選択肢1つ分。押すと、その絵文字を選ぶ（F-13）
+function EmojiChoice({
+  emoji,
+  label,
+  form,
+  update,
+}: {
+  emoji: string;
+  label: string;
+  form: Form;
+  update: (changes: Partial<Form>) => void;
+}) {
+  const selected = form.emoji === emoji;
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={selected}
+      aria-label={label}
+      title={label}
+      className={`${styles.emojiChoice} ${selected ? styles.emojiSelected : ""}`}
+      onClick={() => update({ emoji })}
+    >
+      {emoji || DEFAULT_EMOJI}
+    </button>
   );
 }

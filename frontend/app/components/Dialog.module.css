@@ -294,3 +294,88 @@
   color: #ffffff;
   font-weight: bold;
 }
+
+/* 見る画面：料理名の左に目印の絵文字（F-13） */
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.titleRow .title {
+  margin: 0;
+}
+
+.viewEmoji {
+  font-size: 40px;
+  line-height: 1;
+}
+
+/* 参考リンク（F-12） */
+.linkOpen {
+  color: var(--accent);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+/* 欄の名前の横の、小さな説明 */
+.note {
+  color: var(--sub-text);
+  font-size: 12px;
+  font-weight: normal;
+}
+
+/* 編集画面：目印の絵文字を選ぶところ（F-13） */
+.emojiArea {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.emojiCurrent {
+  display: flex;
+  flex: 0 0 72px;
+  align-items: center;
+  justify-content: center;
+  height: 72px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #fbf1e1, #f1dfc3);
+  font-size: 44px;
+}
+
+.emojiPicker {
+  flex: 1;
+  max-height: 160px;
+  padding: 6px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.emojiGroup {
+  margin: 6px 0 2px;
+  color: var(--sub-text);
+  font-size: 12px;
+}
+
+.emojiChoice {
+  width: 36px;
+  height: 36px;
+  margin: 1px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: none;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.emojiChoice:hover {
+  background: #f4ecdf;
+}
+
+.emojiSelected {
+  border-color: var(--accent);
+  background: #fdeee2;
+}

@@ -14,6 +14,7 @@ import {
   type Recipe,
 } from "../lib/api";
 import { listColorValue } from "../lib/listColors";
+import { emojiOrDefault } from "../lib/emojis";
 import { GENRES, type Genre } from "../lib/genres";
 import { findCard, moveCard, realIndex, type CardPlace } from "../lib/moveCard";
 import { matchesRecipe } from "../lib/search";
@@ -304,11 +305,17 @@ export default function Board({ title }: { title: ReactNode }) {
                               if (e.key === "Enter") setOpened({ kind: "view", recipeId: recipe.id });
                             }}
                           >
-                            <span className={styles.cardName}>{recipe.name}</span>
-                            <span className={styles.cardMeta}>
-                              <GenreLabel genre={recipe.genre} />
-                              {recipe.cooking_minutes != null && <span>⏱ {recipe.cooking_minutes}分</span>}
-                              {recipe.servings != null && <span>{recipe.servings}人分</span>}
+                            {/* 目印の絵文字を、料理名の左に出す（F-13） */}
+                            <span className={styles.cardEmoji} aria-hidden>
+                              {emojiOrDefault(recipe.emoji)}
+                            </span>
+                            <span className={styles.cardBody}>
+                              <span className={styles.cardName}>{recipe.name}</span>
+                              <span className={styles.cardMeta}>
+                                <GenreLabel genre={recipe.genre} />
+                                {recipe.cooking_minutes != null && <span>⏱ {recipe.cooking_minutes}分</span>}
+                                {recipe.servings != null && <span>{recipe.servings}人分</span>}
+                              </span>
                             </span>
                           </div>
                         )}

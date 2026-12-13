@@ -7,6 +7,7 @@ const recipe = (name: string, genre: string, ingredients: string[]): RecipeSumma
   id: 1,
   name,
   genre,
+  emoji: "",
   servings: null,
   cooking_minutes: null,
   position: 0,

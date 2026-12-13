@@ -247,8 +247,8 @@
 /* カード */
 .card {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  align-items: center;
+  gap: 10px;
   width: 100%;
   padding: 8px 10px;
   border: none;
@@ -273,6 +273,21 @@
 /* ドラッグ中のカード */
 .dragging {
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+}
+
+/* 料理名の左の、目印の絵文字（F-13） */
+.cardEmoji {
+  flex: 0 0 auto;
+  font-size: 32px;
+  line-height: 1;
+}
+
+.cardBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
 }
 
 .cardName {

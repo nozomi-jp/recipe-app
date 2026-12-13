@@ -18,6 +18,8 @@ ja:
         cooking_minutes: 調理時間
         steps: 作り方
         memo: メモ
+        link: 参考リンク
+        emoji: 目印の絵文字
         position: 並び順
         ingredients: 材料
       recipe/ingredients:

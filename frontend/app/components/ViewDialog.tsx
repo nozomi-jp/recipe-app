@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { deleteRecipe, fetchRecipe, type Recipe } from "../lib/api";
 import { scaleAmount } from "../lib/amount";
+import { emojiOrDefault, isSafeLink } from "../lib/emojis";
 import GenreLabel from "./GenreLabel";
 import styles from "./Dialog.module.css";
 
@@ -59,7 +60,13 @@ export default function ViewDialog({ recipeId, onClose, onEdit, onDeleted }: Pro
       {!failed && !recipe && <p>読みこんでいます…</p>}
       {recipe && (
         <>
-          <h2 className={styles.title}>{recipe.name}</h2>
+          {/* 目印の絵文字を、料理名の左に出す（F-13） */}
+          <div className={styles.titleRow}>
+            <span className={styles.viewEmoji} aria-hidden>
+              {emojiOrDefault(recipe.emoji)}
+            </span>
+            <h2 className={styles.title}>{recipe.name}</h2>
+          </div>
           {(recipe.genre || recipe.cooking_minutes || recipe.servings) && (
             <div className={styles.meta}>
               <GenreLabel genre={recipe.genre} />
@@ -123,6 +130,15 @@ export default function ViewDialog({ recipeId, onClose, onEdit, onDeleted }: Pro
             <section className={styles.section}>
               <h3>メモ</h3>
               <p className={styles.pre}>{recipe.memo}</p>
+            </section>
+          )}
+          {/* 参考リンク：新しいタブで開き、開いた先からレシピ帳を操作できないようにする（F-12・NFR-09） */}
+          {isSafeLink(recipe.link) && (
+            <section className={styles.section}>
+              <h3>参考リンク</h3>
+              <a className={styles.linkOpen} href={recipe.link} target="_blank" rel="noopener noreferrer">
+                {recipe.link} ↗
+              </a>
             </section>
           )}
         </>

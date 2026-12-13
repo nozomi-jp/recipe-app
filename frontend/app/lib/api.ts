@@ -6,6 +6,7 @@ export type RecipeSummary = {
   id: number;
   name: string;
   genre: string; // wa・yo・chu、なしは空の文字
+  emoji: string; // 目印の絵文字。選ばないときは空の文字
   servings: number | null;
   cooking_minutes: number | null;
   position: number;
@@ -33,10 +34,12 @@ export type Recipe = {
   list_id: number;
   name: string;
   genre: string; // wa・yo・chu、なしは空の文字
+  emoji: string; // 目印の絵文字。選ばないときは空の文字
   servings: number | null;
   cooking_minutes: number | null;
   steps: string | null;
   memo: string | null;
+  link: string; // 参考リンク。入れないときは空の文字
   position: number;
   ingredients: Ingredient[];
 };
@@ -46,10 +49,12 @@ export type RecipeInput = {
   list_id: number;
   name: string;
   genre: string; // wa・yo・chu、なしは空の文字
+  emoji: string; // 目印の絵文字。選ばないときは空の文字
   servings: number | null;
   cooking_minutes: number | null;
   steps: string;
   memo: string;
+  link: string;
   ingredients: { name: string; amount: string; unit: string }[];
 };
 

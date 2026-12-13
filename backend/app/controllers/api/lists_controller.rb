@@ -8,7 +8,7 @@ module Api
         only: %i[id name color position],
         include: {
           recipes: {
-            only: %i[id name genre servings cooking_minutes position],
+            only: %i[id name genre emoji servings cooking_minutes position],
             # 食材の名前は、検索に使う（F-10）
             include: { ingredients: { only: %i[name] } }
           }

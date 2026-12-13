@@ -16,10 +16,17 @@ class Recipe < ApplicationRecord
   validates :cooking_minutes, numericality: { only_integer: true, in: 1..999, message: "は1〜999の数で入れてください" }, allow_nil: true
   validates :steps, length: { maximum: 4000 }
   validates :memo, length: { maximum: 1000 }
+  # 参考リンク：http:// か https:// で始まる URL を1つ（F-12・NFR-09）
+  validates :link, length: { maximum: 2000 },
+                   format: { with: %r{\Ahttps?://\S+\z}, message: "はhttp://かhttps://で始まるURLを入れてください" },
+                   allow_blank: true
+  # 目印の絵文字：用意したものから1つ（F-13）
+  validates :emoji, inclusion: { in: RecipeEmojis::ALL, message: "は一覧から選んでください" }
   validate :ingredients_not_too_many
 
   # 新しいレシピは、リストのいちばん下に入れる（F-05）
   before_validation :put_at_bottom, on: :create
+  normalizes :link, with: ->(link) { link.strip }
 
   private
 
