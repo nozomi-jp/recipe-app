@@ -9,6 +9,7 @@ export type RecipeSummary = {
   servings: number | null;
   cooking_minutes: number | null;
   position: number;
+  ingredients: { name: string }[]; // 検索に使う、食材の名前（F-10）
 };
 
 export type List = {
