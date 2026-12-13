@@ -18,6 +18,25 @@ module Api
       end
     end
 
+    # PATCH /api/recipes/:id：レシピと材料を直す（F-06）。材料は、送られてきた行で入れかえる
+    # どのリストに入っているかは、ここでは変えない（カードの移動はステップ7）
+    def update
+      recipe = Recipe.includes(:ingredients).find(params[:id])
+      recipe.ingredients.each(&:mark_for_destruction)
+      recipe.assign_attributes(recipe_params.except(:list_id))
+      if recipe.save
+        render json: recipe_json(recipe.reload)
+      else
+        render json: { errors: recipe.errors.full_messages.uniq }, status: :unprocessable_content
+      end
+    end
+
+    # DELETE /api/recipes/:id：レシピを消す（F-07）。材料もいっしょに消える
+    def destroy
+      Recipe.find(params[:id]).destroy!
+      head :no_content
+    end
+
     private
 
     # 受け取ってよい項目だけを通す。材料は上から順に並び順をつける

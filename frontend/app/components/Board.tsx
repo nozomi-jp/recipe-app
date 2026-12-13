@@ -16,7 +16,8 @@ type State =
 type Opened =
   | { kind: "none" }
   | { kind: "view"; recipeId: number }
-  | { kind: "add"; listId: number };
+  | { kind: "add"; listId: number }
+  | { kind: "edit"; recipe: Recipe };
 
 // ボード：リスト（列）を横に並べ、中にレシピのカードを並べる（7.1）
 export default function Board() {
@@ -96,12 +97,25 @@ export default function Board() {
           key={opened.recipeId}
           recipeId={opened.recipeId}
           onClose={() => setOpened({ kind: "none" })}
+          onEdit={(recipe) => setOpened({ kind: "edit", recipe })}
+          onDeleted={() => {
+            setOpened({ kind: "none" });
+            reload();
+          }}
         />
       )}
       {opened.kind === "add" && (
         <EditDialog
-          listId={opened.listId}
+          mode={{ kind: "add", listId: opened.listId }}
           onClose={() => setOpened({ kind: "none" })}
+          onSaved={handleSaved}
+        />
+      )}
+      {opened.kind === "edit" && (
+        <EditDialog
+          mode={{ kind: "edit", recipe: opened.recipe }}
+          // 編集をやめたら、見る画面に戻る（F-06）
+          onClose={() => setOpened({ kind: "view", recipeId: opened.recipe.id })}
           onSaved={handleSaved}
         />
       )}

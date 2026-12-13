@@ -1,20 +1,23 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { fetchRecipe, type Recipe } from "../lib/api";
+import { deleteRecipe, fetchRecipe, type Recipe } from "../lib/api";
 import { amountText } from "../lib/amount";
 import styles from "./Dialog.module.css";
 
 type Props = {
   recipeId: number;
   onClose: () => void;
+  onEdit: (recipe: Recipe) => void;
+  onDeleted: () => void;
 };
 
 // 見る画面：読むだけ。まわりの灰色の部分をクリックしても閉じる（7.3）
-export default function ViewDialog({ recipeId, onClose }: Props) {
+export default function ViewDialog({ recipeId, onClose, onEdit, onDeleted }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [recipe, setRecipe] = useState<Recipe | null>(null);
   const [failed, setFailed] = useState(false);
+  const [deleteFailed, setDeleteFailed] = useState(false);
 
   useEffect(() => {
     // 開発中は React が2回呼ぶことがあるので、もう開いていたら何もしない
@@ -27,6 +30,17 @@ export default function ViewDialog({ recipeId, onClose }: Props) {
       .then(setRecipe)
       .catch(() => setFailed(true));
   }, [recipeId]);
+
+  // 削除：確かめてから消す（F-07・NFR-14）
+  async function handleDelete() {
+    if (!recipe || !window.confirm(`「${recipe.name}」を削除しますか？`)) return;
+    try {
+      await deleteRecipe(recipe.id);
+      onDeleted();
+    } catch {
+      setDeleteFailed(true);
+    }
+  }
 
   // まわり（dialog の外側の灰色の部分）をクリックしたときだけ閉じる
   function handleClick(e: React.MouseEvent<HTMLDialogElement>) {
@@ -75,11 +89,26 @@ export default function ViewDialog({ recipeId, onClose }: Props) {
           )}
         </>
       )}
+      {deleteFailed && (
+        <div className={styles.errorBox} role="alert">
+          <p>削除できませんでした。裏側（Rails）が起動しているか確かめてください。</p>
+        </div>
+      )}
       <div className={styles.buttons}>
+        {recipe && (
+          <button type="button" className={`${styles.button} ${styles.danger}`} onClick={handleDelete}>
+            削除
+          </button>
+        )}
         <span className={styles.spacer} />
         <button type="button" className={styles.button} onClick={onClose}>
           閉じる
         </button>
+        {recipe && (
+          <button type="button" className={`${styles.button} ${styles.primary}`} onClick={() => onEdit(recipe)}>
+            編集する
+          </button>
+        )}
       </div>
     </dialog>
   );

@@ -207,3 +207,8 @@
 .errorBox p {
   margin: 0;
 }
+
+/* 削除のボタン */
+.danger {
+  color: #a52a1f;
+}
