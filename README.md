@@ -93,9 +93,11 @@
 | 裏側（Rails）とデータベース（MySQL） | ターミナル1つ目 |
 | 画面（Next.js） | ターミナル2つ目（動かしているあいだ、ずっと使う） |
 
-### ① Docker Desktop を起動する
+### ① Docker Desktop が起動しているか確かめる
 
-1. Windows のスタートボタンを押し、「Docker Desktop」と入力して、出てきた Docker Desktop を押す。
+Docker Desktop は、パソコンにサインインすると自動で起動する設定になっていることが多い。そのときは、3. だけ確かめればよい。
+
+1. 起動していないときは、Windows のスタートボタンを押し、「Docker Desktop」と入力して、出てきた Docker Desktop を押す。
 2. Docker Desktop の画面が開くまで待つ（1分くらいかかることがある）。
 3. Docker Desktop の画面の左下に、次のように表示されたらOK。
 
