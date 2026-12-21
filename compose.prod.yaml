@@ -1,0 +1,34 @@
+# 本番（AWS の EC2）でアプリを動かすための設定
+# データベースは EC2 の中ではなく RDS を使うので、db はない
+# 使い方（EC2 の中で）：docker compose -f compose.prod.yaml up -d --build
+# 秘密の値は .env.production に書く（見本は .env.production.example。Git に入れない）
+
+# 開発用（compose.yaml）と名前が重ならないように、別の名前をつける
+name: recipe-app-prod
+
+services:
+  # 裏側（Ruby on Rails）。外からは直接入れず、画面（web）からだけ使う
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    env_file: .env.production
+    environment:
+      TZ: Asia/Tokyo
+    # EC2 が再起動したときも、自動で起動する（自分で止めたときは起動しない）
+    restart: unless-stopped
+
+  # 画面（Next.js）。ブラウザからの 80 番を受けて、/api/... は裏側に転送する
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        API_URL: http://api:3000
+    environment:
+      TZ: Asia/Tokyo
+    ports:
+      - "80:3000"
+    depends_on:
+      - api
+    restart: unless-stopped

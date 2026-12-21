@@ -18,11 +18,11 @@ Rails.application.configure do
   # Enable serving of images, stylesheets, and JavaScripts from an asset server.
   # config.asset_host = "http://assets.example.com"
 
-  # Assume all access to the app is happening through a SSL-terminating reverse proxy.
-  config.assume_ssl = true
-
-  # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
-  config.force_ssl = true
+  # HTTPS（鍵つきの通信）は使わない。EC2 の門番は HTTP の 80 番だけを通し、
+  # 家の IP アドレスからだけ入れるようにしている（P-05・NFR-10）。
+  # true のままだと、HTTP で来た問い合わせを HTTPS に向け直してしまい、アプリが開けない。
+  config.assume_ssl = false
+  config.force_ssl = false
 
   # Skip http-to-https redirect for the default health check endpoint.
   # config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } }

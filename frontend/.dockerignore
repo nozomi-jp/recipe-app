@@ -1,0 +1,5 @@
+# Docker に送らないファイル（Docker の中で作り直すもの・秘密の値）
+node_modules
+.next
+tsconfig.tsbuildinfo
+.env*
