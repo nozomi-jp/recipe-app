@@ -5,3 +5,6 @@
 backend/** text=auto eol=lf
 db/** text=auto eol=lf
 compose.yaml text eol=lf
+compose.prod.yaml text eol=lf
+frontend/Dockerfile text eol=lf
+.env.production.example text eol=lf

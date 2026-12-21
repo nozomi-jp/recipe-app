@@ -1,0 +1,7 @@
+# Docker に送らないファイル（秘密の値・ログ・一時ファイル）
+.env*
+/config/master.key
+/log/*
+/tmp/*
+/storage/*
+/.bundle
