@@ -60,9 +60,10 @@ GitHub: https://github.com/nozomi-jp/recipe-app （操作は `gh` コマンド�
 | 3000 | 画面（Next.js、`frontend/`） | `frontend` で `npm run dev`（自分のパソコンの Node.js） |
 | 3001 | 裏側（Rails、`backend/`）。コンテナの中では 3000 | `docker compose up -d`（サービス名 `api`） |
 | 3306 | データベース（MySQL 8.4.13） | `docker compose up -d`（サービス名 `db`） |
+| 80 | 本番（EC2）の画面。コンテナの中では 3000。裏側（`api`）は外に出さない。データベースは RDS | EC2 の中で `docker compose -f compose.prod.yaml up -d` |
 
-- 画面の `/api/...` は、`frontend/next.config.ts` の rewrites で Rails に転送する（CORS の設定はいらない）。
-- 番号を変えるときは、`compose.yaml`・`frontend/next.config.ts`・README の「番号の一覧」・この表を、いっしょに直す。
+- 画面の `/api/...` は、`frontend/next.config.ts` の rewrites で Rails に転送する（CORS の設定はいらない）。本番では転送先を `API_URL=http://api:3000` にする。
+- 番号を変えるときは、`compose.yaml`・`compose.prod.yaml`・`frontend/next.config.ts`・README の「番号の一覧」・この表を、いっしょに直す。
 - 起動・止め方・困ったときの手順は [README.md](README.md) にある。
 - 自分で起動したサーバーやコンテナは、作業の終わりに止める（または止め方をユーザーに伝える）。
 
