@@ -36,6 +36,24 @@ module Api
       head :no_content
     end
 
+    # PATCH /api/lists/:id/move：リストを動かす（F-17・F-16）
+    # 左から position 番目（0から数える）に入れる。動かしたあとの並び順は 0, 1, 2… につけ直す
+    def move
+      list = List.find(params[:id])
+      position = Integer(params.require(:position), exception: false)
+      return render json: { errors: [ "入れる場所がまちがっています" ] }, status: :unprocessable_content if position.nil? || position.negative?
+
+      # 並び順は、まとめて1回で保存する（NFR-17）
+      List.transaction do
+        others = List.ordered.where.not(id: list.id).to_a
+        others.insert([ position, others.size ].min, list)
+        others.each_with_index do |item, index|
+          item.update_columns(position: index) if item.position != index # 並び順だけを変えるので、決まりの確かめはいらない
+        end
+      end
+      head :no_content
+    end
+
     private
 
     def list_params

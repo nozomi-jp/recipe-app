@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { DraggableProvidedDragHandleProps } from "@hello-pangea/dnd";
 import type { List } from "../lib/api";
 import { LIST_COLORS, type ListColor } from "../lib/listColors";
 import styles from "./Board.module.css";
@@ -10,15 +11,26 @@ type Props = {
   onRename: (name: string) => void;
   onRecolor: (color: ListColor) => void;
   onDelete: () => void;
+  // リストを動かすつまみに渡す、ドラッグの道具の設定（F-17）
+  dragHandleProps: DraggableProvidedDragHandleProps | null;
 };
 
-// リストのいちばん上：名前（クリックで書き換え）・🎨（色）・✕（削除）（7.1）
-export default function ListHeader({ list, onRename, onRecolor, onDelete }: Props) {
+// リストのいちばん上：つまみ（⠿、動かす）・名前（クリックで書き換え）・🎨（色）・✕（削除）（7.1）
+export default function ListHeader({ list, onRename, onRecolor, onDelete, dragHandleProps }: Props) {
   const [editing, setEditing] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
 
   return (
     <div className={styles.listHeader}>
+      {/* <button> の上ではドラッグを始められない道具なので、<span> にする */}
+      <span
+        {...dragHandleProps}
+        className={styles.listGrip}
+        title="ドラッグしてリストを動かす"
+        aria-label={`リスト「${list.name}」を動かす`}
+      >
+        ⠿
+      </span>
       {editing ? (
         <NameInput
           initial={list.name}
