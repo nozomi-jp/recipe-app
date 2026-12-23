@@ -504,10 +504,32 @@ EC2の中でコマンドを動かすときは、自分のパソコンのター�
 PRをmainにマージしたあと、その変更を本番に反映するときの手順。EC2に入り、`recipe-app`フォルダにいる状態から始める（「EC2に入る（SSH）」の5.まで）。
 
 1. mainの変更を取りこむ。
+   1. 今いるブランチを確かめる。
 
-   ```bash
-   git pull
-   ```
+      ```bash
+      git status
+      ```
+
+      1行目が【On branch main】で、【nothing to commit, working tree clean】と出たらOK。1行目が【On branch main】でないときは、mainに切りかえる。【nothing to commit】と出ないとき（EC2の中でファイルを書きかえてしまったとき）は、先に進まず、何が変わっているかを調べる。
+
+      ```bash
+      git switch main
+      ```
+
+      作業用のブランチのままだと、`git pull`をしても新しいコードが取りこまれず、古いアプリが組み立てられてしまう。
+   2. 取りこむ。
+
+      ```bash
+      git pull
+      ```
+
+   3. 取りこめたかを確かめる。
+
+      ```bash
+      git log --oneline -1
+      ```
+
+      マージしたPRの題名と番号（例：【(#80)】）が出たらOK。
 
 2. バックエンドのイメージ（コンテナのひな形）を組み立てる（数分かかる）。
 
