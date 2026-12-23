@@ -125,6 +125,7 @@
 | `.env.production.example` | 本番の秘密の値の見本（本物はEC2の中の`.env.production`に書く。Gitに入れない） |
 | `docs/requirements/` | 要件定義書 |
 | `docs/acceptance-test.md` | 受入テストの結果 |
+| `docs/images/` | この README に入れた画面の画像 |
 | `backend/test/` | 裏側（Rails）の自動テスト |
 | `prototype/` | 見た目の見本（HTML・CSS・JavaScript だけ） |
 
