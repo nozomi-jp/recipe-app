@@ -6,6 +6,7 @@ import {
   createList,
   deleteList,
   fetchLists,
+  moveListTo,
   moveRecipe,
   updateList,
   ValidationError,
@@ -17,6 +18,7 @@ import { listColorValue } from "../lib/listColors";
 import { emojiOrDefault } from "../lib/emojis";
 import { GENRES, type Genre } from "../lib/genres";
 import { findCard, moveCard, realIndex, type CardPlace } from "../lib/moveCard";
+import { findListIndex, moveList } from "../lib/moveList";
 import { matchesRecipe } from "../lib/search";
 import AddList from "./AddList";
 import ConfirmDialog from "./ConfirmDialog";
@@ -40,9 +42,11 @@ type Opened =
 
 // 元に戻すための記録（F-16）
 // move：どのカードが、動かす前にどこにいたか／ list：リストの、変える前の名前と色
+// listMove：どのリストが、動かす前に左から何番目にいたか（F-17）
 type Undo =
   | { kind: "move"; recipeId: number; from: CardPlace }
-  | { kind: "list"; listId: number; before: ListInput };
+  | { kind: "list"; listId: number; before: ListInput }
+  | { kind: "listMove"; listId: number; fromIndex: number };
 const MAX_UNDO = 10;
 
 // 文字を入力しているところでは、Ctrl＋Z をふつうの文字の取り消しにする
@@ -131,7 +135,26 @@ export default function Board({ title }: { title: ReactNode }) {
     [reload],
   );
 
-  // Ctrl＋Z：1つ前の操作（カードの移動・リストの名前と色の変更）を元に戻す（F-16）
+  // リストを動かす（F-17）：先に画面を変えて、裏側に保存する
+  // 保存できなかったときは、ボードを読みこみ直して、本当の並びに戻す
+  const shiftList = useCallback(
+    (listId: number, toIndex: number, message?: string) => {
+      setState((s) => (s.kind === "ok" ? { kind: "ok", lists: moveList(s.lists, listId, toIndex) } : s));
+      saving.current = saving.current
+        .then(() => moveListTo(listId, toIndex))
+        .then(() => {
+          if (message) setToast({ text: message, error: false });
+        })
+        .catch(() => {
+          undoStack.current = [];
+          setToast({ text: "リストを動かせませんでした。裏側（Rails）が起動しているか確かめてください。", error: true });
+          return reload();
+        });
+    },
+    [reload],
+  );
+
+  // Ctrl＋Z：1つ前の操作（カードの移動・リストの名前と色の変更・リストの移動）を元に戻す（F-16）
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== "z") return;
@@ -141,11 +164,12 @@ export default function Board({ title }: { title: ReactNode }) {
       const last = undoStack.current.pop();
       if (!last) return;
       if (last.kind === "move") move(last.recipeId, last.from, "元に戻しました");
+      else if (last.kind === "listMove") shiftList(last.listId, last.fromIndex, "元に戻しました");
       else changeList(last.listId, last.before, "元に戻しました");
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [opened, deleting, move, changeList]);
+  }, [opened, deleting, move, changeList, shiftList]);
 
   function remember(entry: Undo) {
     undoStack.current = [...undoStack.current, entry].slice(-MAX_UNDO);
@@ -176,7 +200,7 @@ export default function Board({ title }: { title: ReactNode }) {
     setDeleting(null);
     const recipeIds = new Set(list.recipes.map((r) => r.id));
     undoStack.current = undoStack.current.filter((u) =>
-      u.kind === "list" ? u.listId !== list.id : u.from.listId !== list.id && !recipeIds.has(u.recipeId),
+      u.kind === "move" ? u.from.listId !== list.id && !recipeIds.has(u.recipeId) : u.listId !== list.id,
     );
     saving.current = saving.current
       .then(() => deleteList(list.id))
@@ -187,11 +211,19 @@ export default function Board({ title }: { title: ReactNode }) {
       });
   }
 
-  // ドラッグを終えたとき（F-08）
+  // ドラッグを終えたとき（カードは F-08、リストは F-17）
   function handleDragEnd(result: DropResult) {
-    const { draggableId, source, destination } = result;
-    if (!destination || state.kind !== "ok") return; // リストの外に落としたときは何もしない
+    const { draggableId, source, destination, type } = result;
+    if (!destination || state.kind !== "ok") return; // 置ける場所の外に落としたときは何もしない
     if (source.droppableId === destination.droppableId && source.index === destination.index) return;
+    if (type === "LIST") {
+      const listId = Number(draggableId.replace("list-", ""));
+      const fromIndex = findListIndex(state.lists, listId);
+      if (fromIndex === -1) return;
+      remember({ kind: "listMove", listId, fromIndex });
+      shiftList(listId, destination.index);
+      return;
+    }
     const recipeId = Number(draggableId);
     const from = findCard(state.lists, recipeId);
     const toList = state.lists.find((l) => l.id === Number(destination.droppableId));
@@ -270,17 +302,24 @@ export default function Board({ title }: { title: ReactNode }) {
       {noMatch && <p className={styles.message}>当てはまるレシピは見つかりませんでした。</p>}
       <DragDropContext onDragEnd={handleDragEnd}>
         <main className={styles.board}>
-          {state.lists.map((list) => (
+          <Droppable droppableId="board" type="LIST" direction="horizontal">
+            {(boardDrop) => (
+              <div ref={boardDrop.innerRef} {...boardDrop.droppableProps} className={styles.lists}>
+          {state.lists.map((list, listIndex) => (
+            <Draggable key={list.id} draggableId={`list-${list.id}`} index={listIndex}>
+              {(listDrag, listDragState) => (
             <section
-              key={list.id}
-              className={styles.list}
-              style={{ background: listColorValue(list.color) }}
+              ref={listDrag.innerRef}
+              {...listDrag.draggableProps}
+              className={`${styles.list} ${listDragState.isDragging ? styles.listDragging : ""}`}
+              style={{ ...listDrag.draggableProps.style, background: listColorValue(list.color) }}
             >
               <ListHeader
                 list={list}
                 onRename={(name) => handleListChange(list, { name })}
                 onRecolor={(color) => handleListChange(list, { color })}
                 onDelete={() => setDeleting(list)}
+                dragHandleProps={listDrag.dragHandleProps}
               />
               <Droppable droppableId={String(list.id)}>
                 {(drop, dropState) => (
@@ -333,7 +372,13 @@ export default function Board({ title }: { title: ReactNode }) {
                 ＋ レシピを追加
               </button>
             </section>
+              )}
+            </Draggable>
           ))}
+                {boardDrop.placeholder}
+              </div>
+            )}
+          </Droppable>
           <AddList onAdd={handleAddList} />
         </main>
       </DragDropContext>

@@ -145,6 +145,18 @@ export async function updateList(id: number, input: Partial<ListInput>): Promise
   return sendList(`/api/lists/${id}`, "PATCH", input);
 }
 
+// リストを動かす（F-17）。左から index 番目（0から数える）に入れる
+export async function moveListTo(id: number, index: number): Promise<void> {
+  const res = await fetch(`/api/lists/${id}/move`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ position: index }),
+  });
+  if (!res.ok) {
+    throw new Error(`リストを動かせませんでした（${res.status}）`);
+  }
+}
+
 // リストを消す（F-04）。中のレシピもいっしょに消える
 export async function deleteList(id: number): Promise<void> {
   const res = await fetch(`/api/lists/${id}`, { method: "DELETE" });

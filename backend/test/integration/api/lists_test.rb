@@ -101,4 +101,57 @@ class Api::ListsTest < ActionDispatch::IntegrationTest
     assert_equal 0, Ingredient.where(recipe_id: recipe.id).count
     assert List.exists?(@staple.id), "ほかのリストまで消えている"
   end
+
+  # --- 並び替え（PATCH /api/lists/:id/move） ---
+
+  test "リストを右端に動かせ、並び順が 0, 1, 2… につけ直される（F-17・AT-43）" do
+    side = List.create!(name: "副菜", color: "green", position: 2)
+    soup = List.create!(name: "汁物", color: "blue", position: 3)
+
+    patch_json "/api/lists/#{@main.id}/move", { position: 3 }
+
+    assert_response :no_content
+    assert_equal %w[主食 副菜 汁物 主菜], List.ordered.map(&:name)
+    assert_equal [ 0, 1, 2, 3 ], List.ordered.map(&:position)
+    assert_equal [ @staple.id, side.id, soup.id, @main.id ], List.ordered.map(&:id)
+  end
+
+  test "リストを左端に動かせる" do
+    patch_json "/api/lists/#{@main.id}/move", { position: 0 }
+
+    assert_response :no_content
+    assert_equal %w[主菜 主食], List.ordered.map(&:name)
+  end
+
+  test "元の場所に戻せる（Ctrl＋Z で使う。F-16・AT-44）" do
+    List.create!(name: "副菜", color: "green", position: 2)
+
+    patch_json "/api/lists/#{@main.id}/move", { position: 2 }
+    patch_json "/api/lists/#{@main.id}/move", { position: 1 }
+
+    assert_response :no_content
+    assert_equal %w[主食 主菜 副菜], List.ordered.map(&:name)
+  end
+
+  test "場所に、リストの数より大きい数を送ると、いちばん右に入る" do
+    patch_json "/api/lists/#{@staple.id}/move", { position: 99 }
+
+    assert_response :no_content
+    assert_equal %w[主菜 主食], List.ordered.map(&:name)
+  end
+
+  test "場所がマイナスや数でないときは、動かさずに理由を返す" do
+    [ -1, "abc" ].each do |position|
+      patch_json "/api/lists/#{@main.id}/move", { position: position }
+
+      assert_response :unprocessable_content
+      assert_equal %w[主食 主菜], List.ordered.map(&:name)
+    end
+  end
+
+  test "ないリストは動かせない" do
+    patch_json "/api/lists/0/move", { position: 0 }
+
+    assert_response :not_found
+  end
 end
