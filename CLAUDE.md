@@ -64,7 +64,7 @@ GitHub: https://github.com/nozomi-jp/recipe-app （操作は `gh` コマンド�
 
 - 画面の `/api/...` は、`frontend/next.config.ts` の rewrites で Rails に転送する（CORS の設定はいらない）。本番では転送先を `API_URL=http://api:3000` にする。
 - 番号を変えるときは、`compose.yaml`・`compose.prod.yaml`・`frontend/next.config.ts`・README の「番号の一覧」・この表を、いっしょに直す。
-- 起動・止め方・困ったときの手順は [README.md](README.md) にある。
+- 起動・止め方・困ったときの手順は、自分のパソコンは [docs/development.md](docs/development.md)、本番は [docs/production.md](docs/production.md) にある。
 - 自分で起動したサーバーやコンテナは、作業の終わりに止める（または止め方をユーザーに伝える）。
 
 ## その他
